@@ -23,6 +23,7 @@ data/processed/**/*.npz
 .env.*
 !.env.example
 .streamlit/secrets.toml
+skill-drafts/
 *.log
 reports/v3/agent_openapi.json
 reports/v3/*_log.txt
