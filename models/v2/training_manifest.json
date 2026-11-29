@@ -1,0 +1,90 @@
+{
+  "schema_version": 2,
+  "created_utc": "2026-11-27T12:47:01.777218+00:00",
+  "classes": [
+    "Negative",
+    "Neutral",
+    "Positive"
+  ],
+  "models": {
+    "logistic_regression": {
+      "path": "models/v2/logistic_regression.pkl",
+      "sha256": "e0fca4387ea234088e6e50db1266fe8615568e45f7e29b719fb81b4a460ce001",
+      "estimator": "LogisticRegression",
+      "parameters": {
+        "C": 1.0,
+        "class_weight": {
+          "Negative": 1.0,
+          "Neutral": 4.0,
+          "Positive": 1.0
+        },
+        "dual": false,
+        "fit_intercept": true,
+        "intercept_scaling": 1,
+        "l1_ratio": 0.0,
+        "max_iter": 2000,
+        "n_jobs": null,
+        "penalty": "deprecated",
+        "random_state": 42,
+        "solver": "lbfgs",
+        "tol": 0.0001,
+        "verbose": 0,
+        "warm_start": false
+      },
+      "training_seconds": 35.62,
+      "reload_test_predictions_identical": true
+    },
+    "linear_svm": {
+      "path": "models/v2/linear_svm.pkl",
+      "sha256": "303db3a83efa361edd20799ce42fbe1041f9568e475fe99d743c1478a78ee854",
+      "estimator": "LinearSVC",
+      "parameters": {
+        "C": 0.25,
+        "class_weight": "balanced",
+        "dual": "auto",
+        "fit_intercept": true,
+        "intercept_scaling": 1,
+        "loss": "squared_hinge",
+        "max_iter": 10000,
+        "multi_class": "ovr",
+        "penalty": "l2",
+        "random_state": 42,
+        "tol": 0.0001,
+        "verbose": 0
+      },
+      "training_seconds": 12.86,
+      "reload_test_predictions_identical": true
+    },
+    "naive_bayes": {
+      "path": "models/v2/naive_bayes.pkl",
+      "sha256": "65cb05659fdabe8a5a31cf81dbd861977f098c4c3c72b8a7c20ea2533e513b37",
+      "estimator": "MultinomialNB",
+      "parameters": {
+        "alpha": 1.0,
+        "class_prior": null,
+        "fit_prior": true,
+        "force_alpha": true
+      },
+      "training_seconds": 0.45,
+      "reload_test_predictions_identical": true
+    }
+  },
+  "environment": {
+    "python": "3.13.0",
+    "packages": {
+      "numpy": "2.5.5",
+      "pandas": "3.1.1",
+      "scipy": "1.18.1",
+      "scikit-learn": "1.9.1",
+      "joblib": "1.6.0"
+    }
+  },
+  "feature_manifest_sha256": "47d48e2c6c32dda051ea3579c85aa7efc8f495e788b1675ef675617996b5b109",
+  "plan_path": "reports/v2/model_plan.json",
+  "plan_sha256": "e8ce18f4d8dc53e12d9f4d852b29bdd50f8b7088815bbd0f06b1deeb80001176",
+  "training_class_counts": {
+    "Negative": 20555,
+    "Positive": 16885,
+    "Neutral": 3031
+  }
+}

@@ -1,0 +1,70 @@
+{
+  "created_utc": "2026-11-27T12:46:11.706917+00:00",
+  "configuration_basis": "Selected from 5-fold StratifiedGroupKFold CV on grouped_v1 train set only.",
+  "selection_metric": "f1_macro",
+  "models": {
+    "logistic_regression": {
+      "C": 1.0,
+      "class_weight": {
+        "Negative": 1.0,
+        "Neutral": 4.0,
+        "Positive": 1.0
+      },
+      "dual": false,
+      "fit_intercept": true,
+      "intercept_scaling": 1,
+      "l1_ratio": 0.0,
+      "max_iter": 2000,
+      "n_jobs": null,
+      "penalty": "deprecated",
+      "random_state": 42,
+      "solver": "lbfgs",
+      "tol": 0.0001,
+      "verbose": 0,
+      "warm_start": false
+    },
+    "linear_svm": {
+      "C": 0.25,
+      "class_weight": "balanced",
+      "dual": "auto",
+      "fit_intercept": true,
+      "intercept_scaling": 1,
+      "loss": "squared_hinge",
+      "max_iter": 10000,
+      "multi_class": "ovr",
+      "penalty": "l2",
+      "random_state": 42,
+      "tol": 0.0001,
+      "verbose": 0
+    },
+    "naive_bayes": {
+      "alpha": 1.0,
+      "class_prior": null,
+      "fit_prior": true,
+      "force_alpha": true
+    }
+  },
+  "classes": [
+    "Negative",
+    "Neutral",
+    "Positive"
+  ],
+  "training_shape": [
+    40471,
+    55000
+  ],
+  "test_shape": [
+    10118,
+    55000
+  ],
+  "environment": {
+    "python": "3.13.0",
+    "packages": {
+      "numpy": "2.5.5",
+      "pandas": "3.1.1",
+      "scipy": "1.18.1",
+      "scikit-learn": "1.9.1",
+      "joblib": "1.6.0"
+    }
+  }
+}

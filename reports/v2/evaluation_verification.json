@@ -1,0 +1,10 @@
+{
+  "verified": true,
+  "experiment": "v2",
+  "files": {
+    "reports/v2/predictions.csv": "9ca2d1abe5e55445a57d451373eed4324d338d08a77c1700d3633d487319ce32",
+    "reports/v2/metrics.csv": "419e2b17a4fa2a99d0ffe06caf95ca344655e839620175b85b35753187328981",
+    "reports/v2/per_class_metrics.csv": "faa482ffe0bce4bbd14c7f9cde793b2e47b71da7c3d13ded714b255bacf9bf5f",
+    "reports/v2/evaluation.json": "07341b6627698facebb3d88496be7b68931493ebb86d103b8a736f496b171b9d"
+  }
+}

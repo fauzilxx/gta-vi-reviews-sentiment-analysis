@@ -1,0 +1,22 @@
+{
+  "git_revision": "6c6fa0c3975905d2f3e4fa3bdd405ccda905afa1",
+  "selection_metric": "f1_macro",
+  "historical_evidence_sha256": {
+    "split_membership.csv": "b0292a6bd2884232491c07d5bc038484ad42d5858f928d1ff0815b597dc2d4ab",
+    "manifest.json": "d965d982ceb1607b9666ab2f0023a105739db779fccf29b2272a3c20431d14aa",
+    "metrics.csv": "4c4fc0cb3679d7ae13d2e1a574859b690a8b2d25db555bd8e2a3caf7fec41756",
+    "per_class_metrics.csv": "6e065068aa40fd0120f239a8d53a98f2da286b1184dcbde660862e2869288780",
+    "predictions.csv": "f0447e9fcc6d0399ac7dd929afda662e9e42daa0fe51a0b5e4136bdd57fd37bf"
+  },
+  "cv_results_sha256": "6c39557ec4b6f5fd33ae83b86a6cd1ef1fa83cc9ca5e7536dde13342b0ca2524",
+  "previous_v2_test_rows": 10118,
+  "previous_v2_test_rows_in_cv_training": 7939,
+  "population": "Same 49,981 rows and row membership as grouped_v1; unicode-v2 cleaning only.",
+  "selection": "Frozen existing train-only CV configurations, no new candidates or test-driven tuning.",
+  "primary_model_preselected_by_cv": "logistic_regression",
+  "limitations": [
+    "Historical test has already been reported; this is a retrospective comparison, not a fresh external holdout.",
+    "Exact normalized text grouping does not remove all author or near-duplicate leakage.",
+    "Legacy population retains historical ID deduplication and short-text exclusion."
+  ]
+}

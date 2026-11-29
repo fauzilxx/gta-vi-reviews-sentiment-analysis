@@ -10,6 +10,7 @@ import joblib
 import numpy as np
 import pandas as pd
 from scipy import sparse
+from sklearn.pipeline import FeatureUnion
 
 
 def sha256(path):
@@ -40,6 +41,8 @@ def validate_artifacts(processed_path, processed_dir, models_dir):
     if membership["row_index"].duplicated().any() or set(membership["split"]) != {"train", "test"}:
         raise ValueError("Identitas baris/split tidak valid")
     vectorizer = joblib.load(models_dir / "tfidf_vectorizer.pkl")
+    branches = vectorizer.transformer_list if isinstance(vectorizer, FeatureUnion) else [('word', vectorizer)]
+    feature_count = sum(len(branch.vocabulary_) for _, branch in branches)
     result, texts = {}, {}
     for split in ["train", "test"]:
         members = membership[membership["split"] == split].sort_values("matrix_row")
@@ -50,7 +53,7 @@ def validate_artifacts(processed_path, processed_dir, models_dir):
             raise ValueError("review_id tidak sesuai dengan dataset")
         labels = pd.read_csv(processed_dir / f"y_{split}.csv")["sentiment"]
         matrix = sparse.load_npz(processed_dir / f"X_{split}_tfidf.npz")
-        if matrix.shape != (len(rows), len(vectorizer.vocabulary_)):
+        if matrix.shape != (len(rows), feature_count):
             raise ValueError("Dimensi matriks tidak sesuai")
         if not np.array_equal(labels.to_numpy(), rows["sentiment"].to_numpy()):
             raise ValueError("Label tidak sesuai urutan matriks")
@@ -60,10 +63,15 @@ def validate_artifacts(processed_path, processed_dir, models_dir):
         if delta.nnz and np.max(np.abs(delta.data)) > 1e-12:
             raise ValueError("Matriks berbeda dari transformasi vectorizer tersimpan")
         if split == "train":
-            frequency = np.bincount(matrix.indices, minlength=matrix.shape[1])
-            expected_idf = np.log((1 + matrix.shape[0]) / (1 + frequency)) + 1
-            if not np.allclose(expected_idf, vectorizer.idf_, rtol=0, atol=1e-12):
-                raise ValueError("IDF tidak sesuai training set")
+            offset = 0
+            for _, branch in branches:
+                width = len(branch.vocabulary_)
+                part = matrix[:, offset:offset + width].tocsr()
+                frequency = np.bincount(part.indices, minlength=width)
+                expected_idf = np.log((1 + matrix.shape[0]) / (1 + frequency)) + 1
+                if not np.allclose(expected_idf, branch.idf_, rtol=0, atol=1e-12):
+                    raise ValueError("IDF tidak sesuai training set")
+                offset += width
         texts[split] = set(rows["clean_text"])
         result[split] = {"shape": list(matrix.shape), "zero_vectors": int((matrix.getnnz(axis=1) == 0).sum()),
                          "class_counts": labels.value_counts().to_dict()}

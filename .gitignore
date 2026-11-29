@@ -13,3 +13,19 @@ __pycache__/
 # Data artifacts (large matrices)
 data/processed/*.npz
 data/processed/**/*.npz
+
+# Active feature matrices are published through Git LFS.
+!data/processed/v2/X_train_tfidf.npz
+!data/processed/v2/X_test_tfidf.npz
+
+# Local credentials and transient diagnostics.
+.env
+.env.*
+!.env.example
+.streamlit/secrets.toml
+*.log
+reports/v3/agent_openapi.json
+reports/v3/*_log.txt
+!reports/v3/cleanup_test_log.txt
+!reports/v3/full_test_log.txt
+!reports/v3/translation_test_log.txt

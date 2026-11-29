@@ -1,0 +1,63 @@
+{
+  "test_rows": 9996,
+  "models": {
+    "logistic_regression": {
+      "reload_test_predictions_identical": true,
+      "metrics_recomputed_match": true,
+      "confusion_matrix_covers_all_test_rows": true,
+      "classification_reports_match": true,
+      "error_summaries_match": true,
+      "subgroup_metrics_match": true
+    },
+    "linear_svm": {
+      "reload_test_predictions_identical": true,
+      "metrics_recomputed_match": true,
+      "confusion_matrix_covers_all_test_rows": true,
+      "classification_reports_match": true,
+      "error_summaries_match": true,
+      "subgroup_metrics_match": true
+    },
+    "naive_bayes": {
+      "reload_test_predictions_identical": true,
+      "metrics_recomputed_match": true,
+      "confusion_matrix_covers_all_test_rows": true,
+      "classification_reports_match": true,
+      "error_summaries_match": true,
+      "subgroup_metrics_match": true
+    }
+  },
+  "misclassifications_match": true,
+  "majority_baseline_matches": true,
+  "feature_manifest_unchanged": true,
+  "predictions_sha256": "098c2e7b55a99c70d3a7ca42b10e750577bc9961e22d6d7a7f3fdb8c352226e7",
+  "files": {
+    "reports/v2_controlled/comparison_verification.json": "812b45c3d2daae6b0de73e1519ce9d3fdb7537dd719f4268aa08fedfdb2e5ef0",
+    "reports/v2_controlled/evaluation.json": "23b3edc4a9494b79db68c0fef14452493cdb7476a684c3d0d0cc7169443ecee1",
+    "reports/v2_controlled/evaluation_report.md": "07e6fc45d74838803b5b5b0d701b04fcd877d8bb8d53acf1632bbb1a3ad8a430",
+    "reports/v2_controlled/linear_svm_classification_report.json": "a5fa3d5ee73c921d849a838775835f689ba0cebd2357084789142a19ff90cbdc",
+    "reports/v2_controlled/linear_svm_confusion_matrix.csv": "a634fd7f4943d0075ffaec994c8674b8ff6e483b3d4cdd970df17a3077f0544a",
+    "reports/v2_controlled/live_dashboard_check.json": "4ad09c1d84a0afcb2e285bd2b0521e2634a4cfa6efa1940bcc4083b03ba00f70",
+    "reports/v2_controlled/logistic_regression_classification_report.json": "f35c66baa4c5a819aaad658073cd2a42f033dd2ba47cc532698c784285922d0d",
+    "reports/v2_controlled/logistic_regression_confusion_matrix.csv": "a40d05f0468707ef1b62acf132ca5897253a1a8ec2cf80715873711486f22856",
+    "reports/v2_controlled/metrics.csv": "d875d8628fda46f78adde4a8923a643c0d914379d2fec44e11ec5456f8c0fda7",
+    "reports/v2_controlled/misclassifications.csv": "631978ae674ba9b2f37006c207df811bf66cec48734bce3ab77ec77c44ad6fa2",
+    "reports/v2_controlled/model_plan.json": "16b0581c836ba8fb9fde82135a8e63ba6350bf38927c48c12797e562ee5a3699",
+    "reports/v2_controlled/naive_bayes_classification_report.json": "cb90a863e15f8ecd2da2d860ef0267804d220390f522059590746eabe5f3631d",
+    "reports/v2_controlled/naive_bayes_confusion_matrix.csv": "64900d3a44db6ad63dbf225734fc840bb8dbfbbbebb0c1ad7cb6a646c29f80ab",
+    "reports/v2_controlled/paired_uncertainty.json": "99aafc91cc45419492b75ee564cf84f1aedad381f00efa936dc06957de0d7fea",
+    "reports/v2_controlled/per_class_metrics.csv": "ae5e992c14bcae3c76bc10df2ee85321245b2e985df36cda7f7b4e0f68aafc98",
+    "reports/v2_controlled/predictions.csv": "098c2e7b55a99c70d3a7ca42b10e750577bc9961e22d6d7a7f3fdb8c352226e7",
+    "reports/v2_controlled/protocol.json": "969d6ba780ff2f47947d60ab274ecc8cd61a8790150698cad709f0dc7afe1a62",
+    "reports/v2_controlled/v1_manifest.json": "d965d982ceb1607b9666ab2f0023a105739db779fccf29b2272a3c20431d14aa",
+    "reports/v2_controlled/v1_metrics.csv": "4c4fc0cb3679d7ae13d2e1a574859b690a8b2d25db555bd8e2a3caf7fec41756",
+    "reports/v2_controlled/v1_per_class_metrics.csv": "6e065068aa40fd0120f239a8d53a98f2da286b1184dcbde660862e2869288780",
+    "reports/v2_controlled/v1_predictions.csv": "f0447e9fcc6d0399ac7dd929afda662e9e42daa0fe51a0b5e4136bdd57fd37bf",
+    "reports/v2_controlled/v1_split_membership.csv": "b0292a6bd2884232491c07d5bc038484ad42d5858f928d1ff0815b597dc2d4ab",
+    "reports/v2_controlled/version_comparison.csv": "a6d881d5bb6d18dc5e965b3505997eb5b574eefe26816b89248b24b37d74e536",
+    "reports/v2_controlled/version_comparison.md": "07e6fc45d74838803b5b5b0d701b04fcd877d8bb8d53acf1632bbb1a3ad8a430",
+    "reports/v2_controlled/figures/confusion_matrices.png": "f6c43392c7e6c97b5219f0d40c75eb9326da25cb3fac61aeb1bbf6e9b0b11e4c",
+    "reports/v2_controlled/figures/confusion_matrices_normalized.png": "0c6fbe3748164cddaf6dc418e0beb6602792ebf502a7ac9446ad30406d38a1a4",
+    "reports/v2_controlled/figures/model_comparison.png": "12d9ef008aea989335367148165624346d2f42a34ddd7615e6047346f08b3fba",
+    "reports/v2_controlled/figures/per_class_f1.png": "911ecca47c1e95f289b1ae5d6cbcb597e2b02641bc0fdbbbc658ea6e64fa823f"
+  }
+}

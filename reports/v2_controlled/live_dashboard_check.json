@@ -1,0 +1,35 @@
+{
+  "health": "ok",
+  "overview_rows": 49981,
+  "pages": [
+    {
+      "page": "overview",
+      "status": "ready"
+    },
+    {
+      "page": "comparison",
+      "status": "ready"
+    },
+    {
+      "page": "evaluation",
+      "status": "ready"
+    },
+    {
+      "page": "eda",
+      "status": "ready"
+    },
+    {
+      "page": "prediction",
+      "status": "ready"
+    }
+  ],
+  "prediction_subheaders": [
+    "Positive"
+  ],
+  "prediction_status": "ready",
+  "tests": {
+    "command": "python -B -m unittest discover -s tests -v",
+    "count": 15,
+    "result": "OK"
+  }
+}

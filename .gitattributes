@@ -1,0 +1,8 @@
+# Preserve exact bytes for artifacts checked against SHA-256 manifests.
+*.csv -text
+*.json -text
+*.pkl -text
+/src/preprocessing.py -text
+
+# The active training matrix exceeds GitHub's normal file-size limit.
+data/processed/v2/*.npz filter=lfs diff=lfs merge=lfs -text

@@ -1,0 +1,11 @@
+{
+  "model": "logistic_regression",
+  "method": "Paired class-stratified percentile bootstrap on identical test rows",
+  "draws": 2000,
+  "random_state": 42,
+  "delta_macro_f1_pp_ci95": [
+    -0.3122945613641859,
+    1.3258251390019853
+  ],
+  "limitation": "Conditions on this historical test; does not account for model selection, training variation, authors or near duplicates."
+}
