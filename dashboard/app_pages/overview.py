@@ -4,8 +4,8 @@ from dashboard.components import count_chart, metric_row, page_header
 from dashboard.data import get_bundle, get_reviews, signature
 from src.modeling import CLASSES, MODEL_NAMES
 
-page_header('Overview', 'Apa cerita di balik ulasan GTA VI?',
-            'Eksplorasi ulasan pengguna dan bandingkan tiga model untuk memprediksi '
+page_header('Ringkasan', 'Apa cerita di balik ulasan GTA VI?',
+            'Eksplorasi ulasan pengguna dan bandingkan tiga classifier serta satu ensemble untuk memprediksi '
             '**Negative**, **Neutral**, atau **Positive** dari teks.')
 token = signature()
 bundle = get_bundle(token)
@@ -26,7 +26,7 @@ with st.container(border=True):
 with st.container(horizontal=True, gap='medium'):
     with st.container(border=True, width=440):
         st.subheader('Eksperimen yang dapat dibandingkan')
-        st.markdown('Multinomial Naive Bayes, Logistic Regression, dan Linear SVM memakai '
+        st.markdown('Multinomial Naive Bayes, Logistic Regression, SVM terkalibrasi, dan ensemble memakai '
                     'fitur TF-IDF serta pembagian data yang sama. Teks bersih identik '
                     'dikelompokkan agar tidak melintasi training dan testing.')
         st.caption('Data ulasan: ' + str(reviews.published_date.min()) + ' sampai ' + str(reviews.published_date.max()))
@@ -35,7 +35,8 @@ with st.container(horizontal=True, gap='medium'):
         st.subheader('Terbaik pada Macro F1')
         st.markdown(f'### {MODEL_NAMES[best]}')
         st.metric('Macro F1 pada test', f'{result["models"][best]["metrics"]["f1_macro"]:.2%}')
-        st.caption('Peringkat dari satu test set; bukan bukti keunggulan pada semua data.')
+        st.caption('Macro F1 menilai keseimbangan hasil pada tiga kategori. '
+                   'Nilai tertinggi pada ujian ini belum berarti selalu terbaik pada data lain.')
 
 st.subheader('Cara membaca label')
 st.markdown('**Negative: rating 0–4** · **Neutral: rating 5–7** · **Positive: rating 8–10**. '
@@ -43,4 +44,6 @@ st.markdown('**Negative: rating 0–4** · **Neutral: rating 5–7** · **Positi
 st.caption('Sumber yang diberikan pemilik proyek: [Kaggle — GTA VI user reviews]'
            '(https://www.kaggle.com/datasets/ektarr/gta-vi-user-reviews/data). '
            'Versi unduhan, lisensi, dan arti review_id belum terverifikasi independen. '
-           'Dataset memakai kebijakan deduplikasi dan cleaning legacy yang didokumentasikan dalam README.')
+           'Dashboard menampilkan V3. Sebagian data ujian pernah terlibat dalam '
+           'pemilihan pengaturan terdahulu, sehingga hasil masih perlu diperiksa pada ulasan baru. '
+           'Perkembangan V1 sampai V3 dijelaskan dalam laporan proyek.')

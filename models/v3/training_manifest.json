@@ -1,0 +1,106 @@
+{
+  "schema_version": 3,
+  "created_utc": "2026-11-28T11:45:22.948544+00:00",
+  "classes": [
+    "Negative",
+    "Neutral",
+    "Positive"
+  ],
+  "feature_manifest_sha256": "47d48e2c6c32dda051ea3579c85aa7efc8f495e788b1675ef675617996b5b109",
+  "plan_path": "reports/v3/model_plan.json",
+  "plan_sha256": "77fe9a843c53398c45b8352f8bff7ca3fe016ae630cd6fcbc9e4f395c5566a8a",
+  "training_class_counts": {
+    "Negative": 20555,
+    "Positive": 16885,
+    "Neutral": 3031
+  },
+  "models": {
+    "naive_bayes": {
+      "path": "models/v3/naive_bayes.pkl",
+      "sha256": "65cb05659fdabe8a5a31cf81dbd861977f098c4c3c72b8a7c20ea2533e513b37",
+      "estimator": "MultinomialNB",
+      "parameters": {
+        "alpha": 1.0,
+        "class_prior": null,
+        "fit_prior": true,
+        "force_alpha": true
+      },
+      "training_seconds": 0.13,
+      "reload_test_predictions_identical": true
+    },
+    "logistic_regression": {
+      "path": "models/v3/logistic_regression.pkl",
+      "sha256": "e0fca4387ea234088e6e50db1266fe8615568e45f7e29b719fb81b4a460ce001",
+      "estimator": "LogisticRegression",
+      "parameters": {
+        "C": 1.0,
+        "class_weight": {
+          "Negative": 1.0,
+          "Neutral": 4.0,
+          "Positive": 1.0
+        },
+        "dual": false,
+        "fit_intercept": true,
+        "intercept_scaling": 1,
+        "l1_ratio": 0.0,
+        "max_iter": 2000,
+        "n_jobs": null,
+        "penalty": "deprecated",
+        "random_state": 42,
+        "solver": "lbfgs",
+        "tol": 0.0001,
+        "verbose": 0,
+        "warm_start": false
+      },
+      "training_seconds": 10.76,
+      "reload_test_predictions_identical": true
+    },
+    "linear_svm": {
+      "path": "models/v3/linear_svm.pkl",
+      "sha256": "77ad17826407be0982b82b628fa42cba8dd3dd3664c17a4064ce197386704e13",
+      "estimator": "CalibratedClassifierCV",
+      "parameters": {
+        "cv": 5,
+        "ensemble": "auto",
+        "estimator__C": 0.25,
+        "estimator__class_weight": "balanced",
+        "estimator__dual": "auto",
+        "estimator__fit_intercept": true,
+        "estimator__intercept_scaling": 1,
+        "estimator__loss": "squared_hinge",
+        "estimator__max_iter": 10000,
+        "estimator__multi_class": "ovr",
+        "estimator__penalty": "l2",
+        "estimator__random_state": 42,
+        "estimator__tol": 0.0001,
+        "estimator__verbose": 0,
+        "estimator": "LinearSVC(C=0.25, class_weight='balanced', max_iter=10000, random_state=42)",
+        "method": "sigmoid",
+        "n_jobs": null
+      },
+      "training_seconds": 16.32,
+      "reload_test_predictions_identical": true
+    },
+    "soft_voting_ensemble": {
+      "path": "models/v3/soft_voting_ensemble.pkl",
+      "sha256": "4a060d4cb8d39c32672001588ba49208fdf09cd0346361b6930c908a12d15e18",
+      "estimator": "ThresholdCalibratedEnsemble",
+      "parameters": {
+        "neutral_multiplier": 1.3,
+        "weights": "(1, 2)"
+      },
+      "training_seconds": 27.53,
+      "reload_test_predictions_identical": true
+    }
+  },
+  "environment": {
+    "python": "3.13.0",
+    "packages": {
+      "numpy": "2.5.5",
+      "pandas": "3.1.1",
+      "scipy": "1.18.1",
+      "scikit-learn": "1.9.1",
+      "joblib": "1.6.0"
+    }
+  }
+}

@@ -5,8 +5,8 @@ from dashboard.components import count_chart, metric_row, page_header
 from dashboard.data import get_eda, get_reviews, signature
 from src.modeling import CLASSES
 
-page_header('Exploratory data analysis', 'Kenali data sebelum membaca skor',
-            'Semua grafik di halaman ini berasal dari dataset processed yang sama dengan eksperimen. '
+page_header('Jelajahi data', 'Kenali data sebelum membaca skor',
+            'Semua grafik di halaman ini berasal dari data bersih yang dipakai model. '
             'Arahkan kursor ke grafik untuk melihat nilainya.')
 token = signature()
 reviews = get_reviews(token)
@@ -39,7 +39,7 @@ histogram = alt.Chart(eda['length_histogram']).mark_bar().encode(
     tooltip=[alt.Tooltip('Awal:Q', format='.0f'), alt.Tooltip('Akhir:Q', format='.0f'), 'Ulasan:Q'],
 ).properties(height=290)
 st.altair_chart(histogram, width='stretch', alt='Histogram panjang seluruh teks bersih tanpa pemotongan outlier')
-st.caption('Seluruh rentang panjang ditampilkan; panjang dihitung setelah cleaning legacy-v1.')
+st.caption('Seluruh rentang panjang ditampilkan; panjang dihitung setelah cleaning unicode-v2.')
 
 st.subheader('Kata yang sering muncul')
 limit = st.segmented_control('Jumlah kata', [10, 20, 30], default=20, required=True, key='word_limit')

@@ -1,0 +1,84 @@
+{
+  "created_utc": "2026-11-28T11:44:26.892175+00:00",
+  "configuration_basis": "Ide A (Calibrated LinearSVC + Threshold Tuning) & Ide B (Soft-Voting Ensemble) tuned strictly on v2 train-only 5-fold CV.",
+  "selection_metric": "f1_macro",
+  "ensemble_weights": [
+    1,
+    2
+  ],
+  "neutral_multiplier": 1.3,
+  "models": {
+    "naive_bayes": {
+      "alpha": 1.0,
+      "class_prior": null,
+      "fit_prior": true,
+      "force_alpha": true
+    },
+    "logistic_regression": {
+      "C": 1.0,
+      "class_weight": {
+        "Negative": 1.0,
+        "Neutral": 4.0,
+        "Positive": 1.0
+      },
+      "dual": false,
+      "fit_intercept": true,
+      "intercept_scaling": 1,
+      "l1_ratio": 0.0,
+      "max_iter": 2000,
+      "n_jobs": null,
+      "penalty": "deprecated",
+      "random_state": 42,
+      "solver": "lbfgs",
+      "tol": 0.0001,
+      "verbose": 0,
+      "warm_start": false
+    },
+    "linear_svm": {
+      "cv": 5,
+      "ensemble": "auto",
+      "estimator__C": 0.25,
+      "estimator__class_weight": "balanced",
+      "estimator__dual": "auto",
+      "estimator__fit_intercept": true,
+      "estimator__intercept_scaling": 1,
+      "estimator__loss": "squared_hinge",
+      "estimator__max_iter": 10000,
+      "estimator__multi_class": "ovr",
+      "estimator__penalty": "l2",
+      "estimator__random_state": 42,
+      "estimator__tol": 0.0001,
+      "estimator__verbose": 0,
+      "estimator": "LinearSVC(C=0.25, class_weight='balanced', max_iter=10000, random_state=42)",
+      "method": "sigmoid",
+      "n_jobs": null
+    },
+    "soft_voting_ensemble": {
+      "neutral_multiplier": 1.3,
+      "weights": "(1, 2)"
+    }
+  },
+  "classes": [
+    "Negative",
+    "Neutral",
+    "Positive"
+  ],
+  "training_shape": [
+    40471,
+    55000
+  ],
+  "test_shape": [
+    10118,
+    55000
+  ],
+  "environment": {
+    "python": "3.13.0",
+    "packages": {
+      "numpy": "2.5.5",
+      "pandas": "3.1.1",
+      "scipy": "1.18.1",
+      "scikit-learn": "1.9.1",
+      "joblib": "1.6.0"
+    }
+  }
+}

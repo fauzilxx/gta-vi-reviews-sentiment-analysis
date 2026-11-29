@@ -14,14 +14,14 @@ st.set_page_config(page_title='GTA VI · Sentiment lab', page_icon=':material/an
 with st.sidebar:
     st.title('GTA VI')
     st.caption('SENTIMENT LAB')
-    st.markdown('Dari ulasan pengguna ke evaluasi tiga model klasifikasi.')
+    st.markdown('Baca pola ulasan, bandingkan model, dan coba prediksi baru.')
 
 pages = st.navigation([
-    st.Page('app_pages/overview.py', title='Overview', icon=':material/dashboard:', default=True),
-    st.Page('app_pages/eda.py', title='Exploratory data analysis', icon=':material/query_stats:', url_path='eda'),
-    st.Page('app_pages/comparison.py', title='Model comparison', icon=':material/leaderboard:', url_path='comparison'),
-    st.Page('app_pages/evaluation.py', title='Model evaluation', icon=':material/fact_check:', url_path='evaluation'),
-    st.Page('app_pages/prediction.py', title='Sentiment prediction', icon=':material/chat:', url_path='prediction'),
+    st.Page('app_pages/overview.py', title='Ringkasan', icon=':material/dashboard:', default=True),
+    st.Page('app_pages/eda.py', title='Jelajahi data', icon=':material/query_stats:', url_path='eda'),
+    st.Page('app_pages/comparison.py', title='Perbandingan model', icon=':material/leaderboard:', url_path='comparison'),
+    st.Page('app_pages/evaluation.py', title='Rincian hasil model', icon=':material/fact_check:', url_path='evaluation'),
+    st.Page('app_pages/prediction.py', title='Coba prediksi', icon=':material/chat:', url_path='prediction'),
 ])
 
 try:
@@ -35,6 +35,6 @@ except Exception:
 
 with st.sidebar:
     st.caption('Label berasal dari rating 0–10, bukan anotasi sentimen manusia.')
-    st.caption('Eksperimen grouped_v1 · TF-IDF · 3 kelas')
+    st.caption('Versi 3 · Tiga model utama dan satu model gabungan')
 
 pages.run()

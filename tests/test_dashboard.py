@@ -19,11 +19,11 @@ class InferenceTests(unittest.TestCase):
         cls.bundle = load_model_bundle()
 
     def test_prediction_matches_saved_test_row_for_every_model(self):
-        membership = pd.read_csv(PROJECT_ROOT / 'data/processed/grouped_v1/split_membership.csv')
+        membership = pd.read_csv(PROJECT_ROOT / 'data/processed/v2/split_membership.csv')
         first = membership[membership.split == 'test'].sort_values('matrix_row').iloc[0]
-        dataset = pd.read_csv(PROJECT_ROOT / 'data/processed/processed_reviews.csv', usecols=['review_text', 'clean_text'])
+        dataset = pd.read_csv(PROJECT_ROOT / 'data/processed/v2/processed_reviews_v2.csv', usecols=['review_text', 'clean_text'])
         source = dataset.iloc[int(first.row_index)]
-        saved = pd.read_csv(PROJECT_ROOT / 'reports/grouped_v1/predictions.csv').iloc[0]
+        saved = pd.read_csv(PROJECT_ROOT / 'reports/v3/predictions.csv').iloc[0]
         for name in MODEL_NAMES:
             with self.subTest(model=name):
                 result = predict_sentiment(source.review_text, name, self.bundle)
@@ -31,7 +31,7 @@ class InferenceTests(unittest.TestCase):
                 self.assertEqual(result['label'], saved[name])
 
     def test_invalid_and_unknown_vocabulary_input(self):
-        for text in ['', '   ', '12345 !!! https://example.com', 'qzxvnonexistenttokenxx qzxvnonexistenttokenyy']:
+        for text in ['', '   ', '12345 !!! https://example.com', 'qzxv qzxv']:
             with self.subTest(text=text), self.assertRaises(ValueError):
                 predict_sentiment(text, 'linear_svm', self.bundle)
         with self.assertRaises(ValueError):
@@ -60,7 +60,7 @@ class DashboardTests(unittest.TestCase):
              patch('sklearn.feature_extraction.text.TfidfVectorizer.fit_transform', side_effect=AssertionError('No fit allowed')):
             app = self.new_app()
             self.assert_healthy(app)
-            self.assertEqual(app.metric[0].value, '49,981')
+            self.assertEqual(app.metric[0].value, '50,589')
             for page in ['eda', 'comparison', 'evaluation', 'prediction']:
                 with self.subTest(page=page):
                     app.switch_page(f'app_pages/{page}.py').run()
@@ -75,16 +75,16 @@ class DashboardTests(unittest.TestCase):
         app = self.new_app().switch_page('app_pages/comparison.py').run()
         self.assert_healthy(app)
         table = app.dataframe[0].value.set_index('Model')
-        expected = json.loads((PROJECT_ROOT / 'reports/grouped_v1/evaluation.json').read_text(encoding='utf-8'))
+        expected = json.loads((PROJECT_ROOT / 'reports/v3/evaluation.json').read_text(encoding='utf-8'))
         for name, info in expected['models'].items():
             for column, metric in [('Accuracy', 'accuracy'), ('Precision macro', 'precision_macro'),
                                    ('Recall macro', 'recall_macro'), ('Macro F1', 'f1_macro'), ('Weighted F1', 'f1_weighted')]:
                 self.assertAlmostEqual(table.loc[MODEL_NAMES[name], column], info['metrics'][metric] * 100)
-        self.assertTrue(table.loc['Logistic Regression', 'Pilihan Macro F1'])
+        self.assertTrue(table.loc['Soft-Voting Ensemble (SVM+LR)', 'Pilihan Macro F1'])
 
     def test_evaluation_switches_models_and_normalization(self):
         app = self.new_app().switch_page('app_pages/evaluation.py').run()
-        expected = json.loads((PROJECT_ROOT / 'reports/grouped_v1/evaluation.json').read_text(encoding='utf-8'))
+        expected = json.loads((PROJECT_ROOT / 'reports/v3/evaluation.json').read_text(encoding='utf-8'))
         for name in MODEL_NAMES:
             app.segmented_control(key='evaluation_model').set_value(name).run()
             self.assert_healthy(app)
@@ -113,7 +113,7 @@ class DashboardTests(unittest.TestCase):
             self.assert_healthy(app)
             expected = predict_sentiment(text, name, bundle)['label']
             self.assertIn(expected, [item.value for item in app.subheader])
-        for text in ['', '12345 !!!', 'qzxvnonexistenttokenxx qzxvnonexistenttokenyy']:
+        for text in ['', '12345 !!!', 'qzxv qzxv']:
             app.text_area(key='review_text').set_value(text)
             app.button(key='predict_submit').click().run()
             self.assert_healthy(app)

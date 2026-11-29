@@ -5,7 +5,7 @@ from dashboard.components import confusion_chart, metric_row, page_header, score
 from dashboard.data import get_bundle, signature
 from src.modeling import CLASSES, MODEL_NAMES
 
-page_header('Model evaluation', 'Lihat kelas yang berhasil dan yang terlewat',
+page_header('Rincian hasil model', 'Lihat kategori yang berhasil dan yang terlewat',
             'Confusion matrix dan classification report dihitung dari prediksi aktual. '
             'Semua ulasan test, termasuk vektor kosong, tetap masuk evaluasi.')
 result = get_bundle(signature()).evaluation
@@ -18,14 +18,14 @@ metric_row([('Macro F1', f'{info["metrics"]["f1_macro"]:.2%}'),
             ('Recall Neutral', f'{info["classification_report"]["Neutral"]["recall"]:.2%}'),
             ('Salah klasifikasi', f'{info["error_count"]:,}')])
 with st.container(border=True):
-    st.subheader('Confusion matrix')
+    st.subheader('Tabel jawaban benar dan salah')
     normalized = st.toggle('Normalisasi per kelas aktual', value=False, key='normalized_matrix')
     confusion_chart(info['confusion_matrix'], normalized)
     st.caption('Baris = label aktual; kolom = prediksi model. '
                + ('Setiap baris berjumlah 100%; tooltip tetap menampilkan jumlah ulasan.' if normalized
                   else 'Angka menunjukkan jumlah ulasan; diagonal menunjukkan prediksi benar.'))
 
-st.subheader('Classification report')
+st.subheader('Rincian setiap kategori')
 rows = []
 for label in CLASSES + ['macro avg', 'weighted avg']:
     report = info['classification_report'][label]

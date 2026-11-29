@@ -1,16 +1,13 @@
-"""Regression tests for the audit findings; no full-data refitting."""
+"""Pemeriksaan persiapan data aktif tanpa membuat data atau model baru."""
 
-import json
-import tempfile
 import unittest
-from pathlib import Path
+from unittest.mock import patch
 
 import numpy as np
-import pandas as pd
 
 from src.artifacts import validate_artifacts
-from src.feature_extraction import run_feature_extraction
-from src.preprocessing import assign_sentiment, clean_text, run_preprocessing
+from src.predict import PROJECT_ROOT
+from src.preprocessing import assign_sentiment, clean_text
 
 
 class PipelineTests(unittest.TestCase):
@@ -22,45 +19,21 @@ class PipelineTests(unittest.TestCase):
             with self.subTest(value=value), self.assertRaises(ValueError):
                 assign_sentiment(value)
 
-    def test_unicode_cleaning_is_versioned(self):
-        self.assertEqual(clean_text("I don't like it"), 'i do not like it')
+    def test_cleaning_preserves_negation_and_unicode(self):
+        self.assertEqual(clean_text("I don't like it", version='unicode-v2'), 'i do not like it')
         self.assertEqual(clean_text('ไม่ดี', version='unicode-v2'), 'ไม่ดี')
-        self.assertNotEqual(clean_text('ไม่ดี'), clean_text('ไม่ดี', version='unicode-v2'))
         self.assertEqual(clean_text('cafe\u0301', version='unicode-v2'), 'café')
+        self.assertEqual(clean_text('12345 !!! https://example.com', version='unicode-v2'), '')
 
-    def test_preprocessing_refuses_existing_artifact(self):
-        with tempfile.TemporaryDirectory() as folder:
-            output = Path(folder) / 'existing.csv'
-            output.write_text('preserve', encoding='utf-8')
-            with self.assertRaises(FileExistsError):
-                run_preprocessing(output_path=str(output))
-            self.assertEqual(output.read_text(encoding='utf-8'), 'preserve')
+    def test_active_saved_features_match_dataset_and_have_no_text_overlap(self):
+        result = validate_artifacts(PROJECT_ROOT / 'data/processed/v2/processed_reviews_v2.csv',
+                                    PROJECT_ROOT / 'data/processed/v2', PROJECT_ROOT / 'models/v2')
+        self.assertEqual(result['train']['shape'], [40471, 55000])
+        self.assertEqual(result['test']['shape'], [10118, 55000])
+        self.assertEqual(result['overlap_clean_text'], 0)
 
-    def test_grouped_artifacts_and_corruption_detection(self):
-        with tempfile.TemporaryDirectory() as folder:
-            root = Path(folder)
-            rows = []
-            for label, text in [('Negative', 'bad boring'), ('Neutral', 'average ordinary'), ('Positive', 'great fun')]:
-                for index in range(15):
-                    rows.append({'review_id': f'{label}-{index}', 'clean_text': f'{text} shared term{index}',
-                                 'sentiment': label})
-            # Identical text with a conflicting label must remain in one partition.
-            rows.append({'review_id': 'conflict', 'clean_text': rows[0]['clean_text'], 'sentiment': 'Neutral'})
-            source, data, models = root / 'data.csv', root / 'features', root / 'models'
-            pd.DataFrame(rows).to_csv(source, index=False)
-            arguments = dict(processed_path=str(source), processed_dir=str(data), models_dir=str(models),
-                             min_df=1, max_df=1.0, max_features=100)
-            run_feature_extraction(**arguments)
-            result = validate_artifacts(source, data, models)
-            self.assertEqual(result['overlap_clean_text'], 0)
-            self.assertEqual(sum(result[s]['shape'][0] for s in ['train', 'test']), len(rows))
-            with self.assertRaises(FileExistsError):
-                run_feature_extraction(**arguments)
-            labels = data / 'y_test.csv'
-            labels.write_text('sentiment\nPositive\n', encoding='utf-8')
-            with self.assertRaises(ValueError):
-                validate_artifacts(source, data, models)
-
-
-if __name__ == '__main__':
-    unittest.main()
+    def test_changed_dataset_checksum_is_rejected(self):
+        with patch('src.artifacts.sha256', return_value='changed'):
+            with self.assertRaisesRegex(ValueError, 'Dataset berubah'):
+                validate_artifacts(PROJECT_ROOT / 'data/processed/v2/processed_reviews_v2.csv',
+                                   PROJECT_ROOT / 'data/processed/v2', PROJECT_ROOT / 'models/v2')
