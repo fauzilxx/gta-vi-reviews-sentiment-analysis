@@ -1,264 +1,122 @@
 # Analisis sentimen ulasan GTA VI
 
-Proyek membandingkan Multinomial Naive Bayes, Logistic Regression, dan Linear SVM
-menggunakan fitur TF-IDF yang sama. Label adalah **kategori rating**, bukan anotasi
-sentimen manual: 0–4 Negative, 5–7 Neutral, dan 8–10 Positive. Ambang ini melanjutkan
-eksperimen yang sudah ada; belum ada validasi manusia atau kajian sensitivitas ambang.
+Aplikasi membaca ulasan lalu memperkirakan **Negative, Neutral, atau Positive**. Versi yang digunakan sekarang adalah **V3**.
 
-## Dataset dan provenance
+## Mulai dari sini
 
-Sumber yang diberikan pemilik proyek:
-[Kaggle: ektarr/gta-vi-user-reviews](https://www.kaggle.com/datasets/ektarr/gta-vi-user-reviews/data).
-Dokumentasi halaman tidak dapat dibaca melalui alat browsing saat tindak lanjut audit.
-Versi unduhan, lisensi, metode pengumpulan, dan arti `review_id` belum terverifikasi.
-URL ini merupakan informasi dari pemilik proyek, bukan bukti bahwa file lokal identik
-dengan versi Kaggle tertentu. Hash file lokal dicatat dalam laporan.
+- [Laporan lengkap dengan bahasa sederhana](reports/LAPORAN_LENGKAP_PROYEK_GTA_VI.md).
+- [Perkembangan V1, V2, dan V3](reports/PROGRES_PERKEMBANGAN_VERSI.md).
 
-`reviews.csv` dan `data/raw/gta_vi_reviews.csv` masing-masing berisi 51.385 baris.
-Perbedaan isinya terbatas pada satu ulasan: file raw memiliki tambahan 20 pemisah baris
-Unicode U+2028. Jangan mengganti salah satunya tanpa mencatat alasan.
+## Menjalankan aplikasi
 
-Dataset processed yang diwarisi berisi 49.981 ulasan. Pipeline lama menghapus 1.156
-duplikasi ID, lalu 105 duplikasi teks, lalu 143 teks dengan kurang dari dua kata.
-Penghapusan ID pertama perlu dikaji: ID berulang muncul lintas platform dan sebagian
-mempunyai teks/rating berbeda. Dataset processed dipertahankan sampai makna ID jelas;
-hasil saat ini hanya berlaku untuk subset tersebut.
-
-## Keputusan setelah audit
-
-- Artifact awal tetap di lokasi semula. Checksum pembanding ada di
-  `reports/baseline_artifacts.json`.
-- Eksperimen yang dipersiapkan untuk tahap model menggunakan
-  `data/processed/grouped_v1/` dan `models/grouped_v1/`.
-- Dataset processed tidak dibuat ulang. Ada alasan teknis untuk membuat ulang fitur:
-  split lama memiliki 12 ulasan test dengan teks bersih yang juga ada di train.
-- Split baru memakai `StratifiedGroupKFold(n_splits=5, shuffle=True, random_state=42)`.
-  Fold pertama dipilih sebelum training; setiap kelompok `clean_text` identik berada
-  dalam satu split. Proporsi test mendekati 20%, tidak harus tepat 20% karena kelompok
-  tidak boleh dipecah.
-- Konflik label pada teks identik dipertahankan dan ditempatkan dalam satu kelompok.
-  Label tidak ditimpa menggunakan mayoritas atau ditebak dari teks.
-- TF-IDF tetap memakai unigram/bigram, maksimal 20.000 fitur, `min_df=2`,
-  `max_df=0.95`, `sublinear_tf=True`, dan tanpa stopword removal. Fitting hanya pada train.
-- Indeks dataset, urutan baris matriks, dan `review_id` disimpan di
-  `split_membership.csv`. Konfigurasi, hash, dan versi paket dicatat di `manifest.json`.
-- Vektor kosong dipertahankan dan didiagnosis di `reports/zero_vectors.csv`.
-  Menghapusnya dari test akan membuat evaluasi mengabaikan ulasan yang sulit
-  direpresentasikan. Metrik mendatang harus mencakup seluruh test dan melaporkan
-  keterbatasan ini.
-
-## Preprocessing dan multilingual
-
-Artifact baseline dan `grouped_v1` memakai **`legacy-v1`**. Fungsi
-`clean_text(text)` mempertahankan perilaku itu sehingga inferensi tetap sesuai data
-training. Regex lama dapat menghilangkan combining marks, dan tokenisasi berbasis
-kata/spasi belum memadai untuk semua bahasa.
-
-`clean_text(text, version="unicode-v2")` menyediakan normalisasi NFC dan preservasi
-combining marks. Versi ini sudah diuji pada contoh Thai dan aksen terurai, tetapi
-**belum digunakan pada dataset atau vectorizer**. Mengaktifkannya untuk eksperimen
-memerlukan dataset dan artifact versi baru; jangan mencampurkannya dengan vectorizer
-`legacy-v1`. Perubahan ini juga belum menyelesaikan segmentasi bahasa tanpa spasi.
-
-`assign_sentiment` kini menolak rating pecahan, nilai di luar 0–10, nilai nonfinite,
-dan boolean. Pipeline preprocessing menolak menimpa file processed yang sudah ada.
-Kebijakan deduplikasi ID di dalam pipeline lama belum diubah karena semantik ID belum
-diketahui; jangan menjalankannya pada raw untuk menetapkan dataset baru sebelum isu
-ini diputuskan.
-
-## Menjalankan dan memverifikasi
-
-Jalankan dari direktori root proyek dengan PowerShell:
+Dari folder proyek pada PowerShell:
 
 ```powershell
-.\.venv\Scripts\python.exe -B -m unittest discover -s tests -v
-.\.venv\Scripts\python.exe -B -m src.audit
-```
-
-Perintah audit membaca data, memverifikasi artifact versi baru, memperbarui laporan,
-dan membuat grafik EDA. Tidak melakukan preprocessing atau fitting. Notebook 01–03
-menampilkan inspeksi dan validasi, tanpa otomatis menjalankan ulang pipeline.
-
-Untuk membuat fitur ketika direktori versi tujuan **belum ada**:
-
-```powershell
-.\.venv\Scripts\python.exe -B -m src.feature_extraction
-```
-
-Perintah tersebut menolak menimpa artifact. Untuk eksperimen lain, panggil
-`run_feature_extraction` dengan `processed_dir` dan `models_dir` versi baru.
-Jika notebook dibuka, kernel harus memakai interpreter `.venv` proyek.
-
-`requirements.txt` mencatat dependensi langsung dan mengunci versi paket inti
-sesuai manifest model tersimpan. `requirements-lock.txt` merekam
-paket terpasang saat tindak lanjut audit untuk environment Python/Windows ini;
-belum diverifikasi lewat instalasi bersih pada platform lain.
-
-## Hasil dan langkah berikutnya
-
-Lihat `reports/dataset_audit.json`, grafik `reports/figures/dataset_overview.png`,
-diagnostik ID/label, serta output notebook untuk angka yang berasal dari file aktual.
-`reports/verification.json` merekam pemeriksaan hasil akhir.
-
-Phase 1 memiliki notebook dan grafik EDA dasar. Phase 2 tetap menggunakan hasil
-lama dengan keterbatasan metodologi yang dicatat. Phase 3 memiliki split berkelompok
-dan verifikasi artifact. Phase 4–5 telah dijalankan pada artifact tersebut:
-ketiga classifier tersimpan dengan Joblib, dan hasil evaluasi berasal dari prediksi
-aktual terhadap 9.996 ulasan test. Phase 6 menggunakan model/vectorizer tersimpan
-dengan pemeriksaan integritas. Dashboard Phase 7 tersedia dan pengujian fungsional
-Phase 8 dicatat pada `reports/dashboard_verification.json`.
-
-## Menjalankan dashboard lokal
-
-Dari root proyek pada PowerShell, gunakan environment yang sudah tersedia:
-
-```powershell
-Set-Location E:\gta-vi-reviews
 .\.venv\Scripts\python.exe -m streamlit run dashboard\app.py
 ```
 
-Buka **http://localhost:8501**. Hentikan server dengan **Ctrl+C**.
-Dashboard tidak melakukan training, fitting TF-IDF, atau regenerasi artifact.
-Model dan vectorizer dimuat sekali melalui cache; perubahan file membatalkan cache
-agar integritas diperiksa ulang. Path data/model ditentukan dari lokasi source,
-bukan direktori kerja saat aplikasi dijalankan.
+Buka alamat yang ditampilkan, biasanya http://localhost:8501. Jika aplikasi sudah berjalan, cukup buka alamatnya.
 
-Untuk menyiapkan environment baru, gunakan Python **3.13.0** dan pasang dependensi:
+Tersedia ringkasan, eksplorasi data, perbandingan, rincian evaluasi, dan prediksi ulasan baru. Model sudah disimpan, sehingga membuka aplikasi tidak melatihnya kembali.
 
-```powershell
-python -m venv .venv
-.\.venv\Scripts\python.exe -m pip install -r requirements.txt
-```
+## Data dan hasil
 
-Jangan menimpa `.venv` yang sudah digunakan hanya untuk mencoba instalasi ulang.
-Artifact sklearn menggunakan versi paket dan Python yang dicatat dalam manifest;
-dashboard menolak environment yang tidak cocok. Instalasi bersih pada mesin lain
-belum diuji. Streamlit 1.67.0 dan Altair 6.3.0 sudah tersedia pada environment proyek.
+Data awal **51.385 ulasan**. Setelah pembersihan, versi terbaru memakai **50.589 ulasan**: 40.471 untuk belajar dan 10.118 untuk ujian.
 
-Lima halaman dashboard:
+Kategori mengikuti rating: **0–4 Negative, 5–7 Neutral, 8–10 Positive**. Model hanya membaca teks, bukan rating. Kategori ini belum menggantikan penilaian manusia.
 
-1. **Overview:** tujuan, jumlah data, distribusi sentimen, informasi sumber dan label.
-2. **Exploratory data analysis:** rating, platform, sentimen, seluruh rentang panjang
-   teks, dan frekuensi token tanpa stopword removal. EDA memakai seluruh processed
-   dataset untuk deskripsi, tanpa mengubah vocabulary atau eksperimen.
-3. **Model comparison:** lima metrik, grafik bersumbu 0–100%, dan penanda terbaik
-   berdasarkan Macro F1. Precision/Recall pada tabel utama adalah macro average.
-4. **Model evaluation:** pilihan ketiga model, confusion matrix counts/normalisasi
-   per baris, classification report dan support tiap kelas. Semua test tetap dihitung.
-5. **Sentiment prediction:** satu ulasan baru, pilihan model, dan label hasil prediksi.
-   Input kosong, hasil cleaning kosong, serta vektor tanpa fitur yang dikenali ditolak
-   dengan pesan penjelasan. Tidak ada confidence/probabilitas buatan untuk LinearSVC.
+| Pertanyaan | Jawaban |
+| --- | --- |
+| Terbaik dari tiga metode pada perbandingan yang disamakan? | Logistic Regression, Macro F1 70,36% |
+| Skor tertinggi pada V3? | Gabungan SVM dan Logistic Regression, Macro F1 71,08% |
+| Accuracy gabungan V3? | 85,05% |
+| Kategori paling sulit? | Neutral |
 
-Logika pemuatan, validasi, ringkasan data, dan prediksi berada di `src/predict.py`.
-Cache UI ada di `dashboard/data.py`; komponen grafik di `dashboard/components.py`;
-halaman ada di `dashboard/app_pages/`. Preprocessing inferensi memakai `legacy-v1`
-sesuai manifest, bukan `unicode-v2`. Label merupakan proksi rating, bukan anotasi
-sentimen manusia; hasil dapat keliru, terutama pada kelas Neutral dan bahasa yang
-kurang terwakili.
+**Accuracy** adalah bagian jawaban benar. **Macro F1** membantu menilai keseimbangan tiga kategori, bukan persentase jawaban benar.
 
-Pengujian lokal:
+V1–V2 dibandingkan pada ujian sama. V3 memakai data dan pembagian berbeda serta masih memiliki masalah riwayat penggunaan data. Jadi, skor V3 belum membuktikan peningkatan yang pasti pada data baru. Penjelasan ada di laporan perkembangan.
 
-```powershell
-.\.venv\Scripts\python.exe -B -m unittest discover -s tests -v
-.\.venv\Scripts\python.exe -B -m src.evaluate --verify-only
-```
+## Kode aktif
 
-Tes dashboard menggunakan `streamlit.testing.v1.AppTest`, termasuk semua halaman,
-pilihan model, normalisasi, kecocokan metrik dengan eksperimen, prediksi terhadap
-baris test tersimpan, error handling, serta larangan pemanggilan fit. Data sintetis
-pada tes pipeline berada di direktori sementara; artifact proyek tidak dibuat ulang.
+| Berkas | Kegunaan |
+| --- | --- |
+| src/preprocessing.py | Aturan pembersihan bersama yang dipakai versi terbaru |
+| src/modeling.py | Model gabungan dan perhitungan hasil |
+| src/predict.py | Memuat model dan memprediksi ulasan |
+| src/evaluate.py | Memeriksa hasil V3 yang tersimpan |
+| src/artifacts.py | Memeriksa kesesuaian berkas |
+| src/translation.py | Menyiapkan terjemahan Inggris dan memeriksa format masukan |
+| src/review_prediction.py | Menganalisis teks Inggris dan menampilkan perbedaan model |
+| src/pipeline_v3.py | Proses eksperimen versi terbaru |
+| dashboard/ | Aplikasi lima halaman |
+| notebooks/ | Penjelasan pengerjaan dari hasil V3 |
 
-Untuk pemeriksaan pada server nyata, gunakan server lokal terpisah:
+Skrip eksperimen lama dihapus. Data dan pengubah teks dalam folder v2 masih dipakai V3, sehingga dipertahankan. Hasil lama disimpan sebagai bukti perkembangan.
+
+## Pemeriksaan
 
 ```powershell
-.\.venv\Scripts\python.exe -m streamlit run dashboard\app.py --server.headless=true --server.address=127.0.0.1 --server.port=8765 --server.enableAgentApi=true
-```
-
-Lalu, dari terminal kedua:
-
-```powershell
-.\.venv\Scripts\python.exe -B scripts\check_dashboard_live.py
-```
-
-Flag Agent API hanya dipakai untuk pengujian lokal dan tidak disimpan dalam konfigurasi.
-Hasil pemeriksaan ada di `reports/dashboard_live_checks.json`. Hentikan server uji
-dengan Ctrl+C setelah selesai. Pengujian visual browser dan type checking memiliki
-batas environment yang dirinci di `reports/dashboard_verification.json`.
-
-## Training dan evaluasi Phase 4–5
-
-`PRD.md` menjadi acuan sesuai instruksi pengguna karena `AGENTS.md` belum tersedia.
-PRD tidak menetapkan hyperparameter numerik. Konfigurasi baseline dipilih sebelum
-evaluasi dan dicatat di `reports/grouped_v1/model_plan.json`:
-
-- MultinomialNB: `alpha=1`, `fit_prior=True` (prior empiris training).
-- LogisticRegression: `C=1`, `class_weight='balanced'`, `solver='lbfgs'`,
-  `max_iter=2000`, `tol=1e-4`, `random_state=42`.
-- LinearSVC: `C=1`, `class_weight='balanced'`, `dual='auto'`, `max_iter=10000`,
-  `tol=1e-4`, `random_state=42`.
-
-Ketiga model memakai matriks training yang sama, tanpa split atau fitting TF-IDF
-baru. Perbandingan ini membandingkan konfigurasi tersebut, termasuk perbedaan
-kebijakan pembobotan; tidak mengisolasi pengaruh algoritma saja. Tidak ada tuning
-atau pemilihan hyperparameter menggunakan test.
-
-Laporan lengkap: [evaluation_report.md](reports/grouped_v1/evaluation_report.md).
-Metrik agregat ada di `metrics.csv`, metrik per kelas di `per_class_metrics.csv`,
-prediksi setiap baris di `predictions.csv`, serta identitas kesalahan di
-`misclassifications.csv`, semuanya dalam `reports/grouped_v1/`. Confusion matrix
-tersedia dalam CSV dan grafik counts/normalisasi per baris. Notebook
-`04_model_training.ipynb` dan `05_model_evaluation.ipynb` memuat output aktual.
-
-Model dan metadata training disimpan dalam `models/grouped_v1/`. Pemuatan ulang
-telah diverifikasi dengan membandingkan prediksi sebelum/sesudah serialisasi pada
-training, lalu mencocokkan prediksi ulang test, metrik, dan confusion matrix terhadap
-hasil tersimpan. Buktinya ada di `reports/grouped_v1/evaluation_verification.json`.
-
-Perintah dari root proyek:
-
-```powershell
-.\.venv\Scripts\python.exe -B -m src.train
+# Memeriksa hasil tanpa melatih ulang
 .\.venv\Scripts\python.exe -B -m src.evaluate
+
+# Memeriksa aplikasi
+.\.venv\Scripts\python.exe -B -m unittest discover -s tests -v
+
+# Memperbarui notebook dari hasil tersimpan
+.\.venv\Scripts\python.exe -B scripts/refresh_notebooks.py
 ```
 
-Untuk memeriksa hasil yang sudah ada tanpa menulis hasil atau melakukan training:
+Bukti setelah pembersihan: [log tes](reports/v3/cleanup_test_log.txt), [hasil model](reports/v3/cleanup_evaluation.json), dan [pemeriksaan server](reports/v3/cleanup_live_checks.json).
+
+Jangan menjalankan pelatihan hanya untuk membuka dashboard. Proses V3 menolak menimpa hasil yang sudah ada.
+
+## Lingkungan Python
+
+Model dibuat memakai Python 3.13.0. Gunakan paket pada requirements.txt agar sesuai. Pada komputer baru, buat lingkungan terpisah; jangan mengganti lingkungan yang sedang digunakan dashboard. Instalasi baru lintas sistem belum diuji.
+
+Sumber yang dicatat pemilik adalah dataset Kaggle ektarr/gta-vi-user-reviews. Versi unduhan, lisensi, dan asal lengkap belum diverifikasi independen dalam pekerjaan ini.
+
+
+## Hasil pemeriksaan setelah pembersihan
+
+**16 tes lulus tanpa kegagalan**, dalam **45,375 detik**. Kelima halaman dan interaksi model juga berhasil diperiksa pada server nyata. Hasil model tetap sama dan tidak dilakukan pelatihan ulang.
+
+
+## Pembaruan: menerima ulasan berbagai bahasa tanpa training ulang
+
+Halaman Coba Prediksi sekarang menggunakan dua langkah:
+
+1. Masukkan ulasan asli dan pilih bahasa atau deteksi otomatis. Program menyiapkan teks Inggris.
+2. Baca dan, bila perlu, perbaiki teks Inggris. Centang bahwa maknanya sesuai, kemudian jalankan analisis.
+
+Bahasa tersedia mengikuti daftar layanan penerjemah; bukan jaminan seluruh bahasa di dunia atau seluruh variasi slang. Teks asli tidak dibersihkan sebelum dikirim agar tanda baca dan penyangkalan tidak hilang. Pembersihan model dilakukan sesudah teks Inggris diperiksa.
+
+Periksa terutama kata tidak/bukan/belum, perbandingan seperti tidak sebagus harapan, dan kalimat bagus tetapi sering macet. Aplikasi memberi petunjuk untuk beberapa pola tersebut. Petunjuk otomatis belum membuktikan terjemahan mempunyai makna persis sama.
+
+Jika **kuota penerjemah habis**, aplikasi otomatis meneruskan teks asli ke **model langsung tanpa terjemahan**, sesuai pilihan pengguna. Tidak diperlukan konfirmasi terjemahan pada jalur ini. Layar menandai bahwa ketepatan untuk bahasa yang kurang dikenal model bisa lebih rendah. Teks asli tidak disebut sebagai teks Inggris. Jika model sama sekali tidak mengenali pola teksnya, aplikasi tetap memberi peringatan dan tidak membuat jawaban sembarang.
+
+Untuk kesalahan lain, seperti bahasa ambigu, input tidak valid, atau koneksi gagal, pengguna diminta memperbaiki input atau mencoba lagi. Hasil lama dibersihkan ketika ulasan baru disiapkan. Jika model berbeda pendapat, aplikasi menampilkan perbedaannya. Skor tinggi bukan jaminan benar. Sarkasme bukan target utama penanganan ini.
+
+Pilih Inggris jika ulasan sudah berbahasa Inggris; teks tidak dikirim ke penerjemah. Bahasa lain dan deteksi otomatis memerlukan internet, dan teks dikirim ke layanan yang tercantum pada halaman.
+
+Pilihan gratis sekarang memakai **MyMemory**, menggantikan jalur Google gratis yang menolak permintaan 429/403. Deteksi bahasa awal dilakukan secara lokal. Jika bahasa ambigu, pengguna diminta memilih bahasa asal. Teks asli dikirim ke MyMemory hanya ketika menyiapkan terjemahan.
+
+Layanan gratis memiliki kuota sekitar 5.000 karakter per hari dan batas 500 byte per permintaan. Program membagi teks berdasarkan kalimat utuh; kalimat terlalu panjang ditolak dengan petunjuk yang jelas, bukan dipotong diam-diam. Kuota dan batas ini mengikuti [ketentuan MyMemory](https://mymemory.translated.net/doc/usagelimits.php) serta [spesifikasi API](https://mymemory.translated.net/doc/spec.php). Layanan gratis tetap dapat mengalami gangguan atau kehabisan kuota.
+
+Untuk memakai API resmi, aktifkan Google Cloud Translation Basic pada akun Anda, lalu atur kunci secara lokal sebelum menjalankan dashboard:
 
 ```powershell
-.\.venv\Scripts\python.exe -B -m src.evaluate --verify-only
+$env:GTA_TRANSLATION_GOOGLE_API_KEY = 'ISI_API_KEY_ANDA_DI_KOMPUTER_SENDIRI'
+.\.venv\Scripts\python.exe -m streamlit run dashboard\app.py
 ```
 
-Validator memeriksa classification report JSON terpisah dan gabungan beserta
-agregatnya, metrik CSV, confusion matrix, cakupan kelas/model, jumlah test, metrik
-subgroup vektor kosong/nonkosong, baseline mayoritas, dan daftar salah klasifikasi.
-Prediksi dihitung ulang dari model tersimpan. Angka nonfinite dan struktur laporan
-yang hilang/berlebih ditolak. Parameter model juga dicocokkan dengan rencana training.
+Jangan masukkan kunci ke kode, laporan, atau chat. Penggunaan API mengikuti kuota dan tarif akun layanan. Jika dashboard sudah berjalan, hentikan instance tersebut lalu jalankan lagi dari terminal yang memuat pengaturan ini. [Dokumentasi Google Cloud Translation](https://docs.cloud.google.com/translate/docs/reference/rest/v2/translate) menjelaskan deteksi bahasa dan penerjemahan ke bahasa tujuan.
 
-Penguatan validator setelah audit tidak mengubah model atau hasil evaluasi awal.
-`reports/grouped_v1/validator_v2_verification.json` mencatat pemeriksaan terbaru.
-Hash source dalam `evaluation.json` tetap merekam kode ketika hasil awal dibuat;
-hash validator terkini dicatat terpisah pada bukti verifikasi terbaru tersebut.
+**Tidak ada training ulang.** Dataset, pembagian data, model, dan angka eksperimen V3 tidak diubah. Nilai Macro F1 lama belum mengukur ketepatan terjemahan maupun ketepatan alur baru ini. Model bisa tetap salah walaupun terjemahan benar.
 
-Perintah training dan pembuatan evaluasi **menolak menimpa hasil yang sudah ada**. Gunakan opsi
-`--models-dir` dan/atau `--reports-dir` versi baru untuk eksperimen yang memang
-diminta; direktori fitur tetap dapat menunjuk artifact Phase 3 yang sama.
-Jangan mengulang eksperimen hanya untuk mencoba meningkatkan skor test yang sudah
-terlihat. Jika tuning kelak diminta, gunakan validasi dari training dan jelaskan
-bahwa test ini sudah digunakan untuk evaluasi baseline.
+Tes fungsi menggunakan respons penerjemah terkontrol agar dapat memeriksa penanganan gagal, penyangkalan, konfirmasi, koreksi teks, dan perbedaan model. Hasilnya tersedia di `reports/v3/translation_test_log.txt`. Percobaan layanan sungguhan dicatat terpisah di `reports/v3/translation_live_examples.json`; contoh buatan tersebut bukan pengukuran akurasi semua bahasa.
 
-Skill proyek tersedia di `.agents/skills/gta-vi-sentiment-analysis/SKILL.md`.
-Salinan sumber tetap tersedia di `skill-drafts/gta-vi-sentiment-analysis/SKILL.md`.
-Checksum pemasangan dicatat di `reports/skill_validation.json`.
 
-Sebelum menetapkan dataset final, lengkapi versi/lisensi/proses pengumpulan Kaggle,
-jelaskan `review_id`, dan tinjau label rating melalui anotasi manusia. Jangan
-menganggap URL sumber sebagai konfirmasi keaslian seluruh ulasan.
+### Status pemeriksaan fitur bahasa
 
-`reports/label_review_sample.csv` menyediakan 60 contoh training (20 per kelas)
-untuk ditinjau. Kolom `human_sentiment` dan `review_notes` sengaja kosong; belum ada
-anotasi manusia. Perintah audit memperbarui sampel dari data training, jadi simpan
-hasil anotasi yang sudah diisi di file terpisah agar tidak tertimpa.
-
-Dashboard dibangun setelah pengguna menyetujui kelanjutan Phase 6–8. Keterbatasan
-kelas Neutral tetap berlaku dan tidak diperbaiki dengan tuning terhadap test.
-Pilihan konfigurasi eksperimen berikutnya hanya memakai train/validasi;
-test akhir yang sudah dievaluasi tidak untuk tuning.
+**35 tes otomatis lulus**. Alur dua tahap lulus pada server nyata, termasuk satu contoh terjemahan Indonesia sampai prediksi. Terjemahan online telah berhasil diuji pada contoh nyata beberapa bahasa. API resmi belum diuji dengan kunci nyata. Kelulusan tes fungsi tidak disamakan dengan jaminan kesetaraan makna.

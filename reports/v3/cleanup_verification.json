@@ -1,0 +1,30 @@
+{
+  "checked_utc": "2026-11-28T17:06:59.352470+00:00",
+  "active_version": "v3",
+  "removed_legacy_files": [
+    "src/audit.py",
+    "src/train.py",
+    "src/feature_extraction.py",
+    "src/experiment_v2_cv.py",
+    "src/pipeline_v2.py",
+    "src/review_v2.py",
+    "scripts/refresh_model_notebooks.py",
+    "reports/baseline_notebooks/02_preprocessing.ipynb",
+    "reports/baseline_notebooks/03_feature_extraction.ipynb"
+  ],
+  "replaced_with_active_version": [
+    "src/evaluate.py",
+    "tests/test_models.py",
+    "tests/test_pipeline.py",
+    "scripts/refresh_notebooks.py"
+  ],
+  "tests_passed": 16,
+  "test_seconds": 45.375,
+  "live_dashboard_checks_passed": true,
+  "documents_links_valid": true,
+  "notebooks_updated": 5,
+  "models_match_manifest": true,
+  "project_models_retrained": false,
+  "dashboard_health": "ok",
+  "historical_results_retained_for_comparison": true
+}
