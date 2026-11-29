@@ -4,6 +4,7 @@ Aplikasi membaca ulasan lalu memperkirakan **Negative, Neutral, atau Positive**.
 
 ## Mulai dari sini
 
+- [Panduan instalasi dari awal](RUN_GUIDE.md).
 - [Laporan lengkap dengan bahasa sederhana](reports/LAPORAN_LENGKAP_PROYEK_GTA_VI.md).
 - [Perkembangan V1, V2, dan V3](reports/PROGRES_PERKEMBANGAN_VERSI.md).
 
