@@ -1,0 +1,50 @@
+test_comparison_table_matches_saved_metrics (test_dashboard.DashboardTests.test_comparison_table_matches_saved_metrics) ... 2026-11-29 01:02:42.278 WARNING streamlit.runtime.scriptrunner_utils.script_run_context: Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+ok
+test_eda_word_count_control (test_dashboard.DashboardTests.test_eda_word_count_control) ... 2026-11-29 01:02:43.433 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+ok
+test_evaluation_switches_models_and_normalization (test_dashboard.DashboardTests.test_evaluation_switches_models_and_normalization) ... 2026-11-29 01:02:45.381 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+ok
+test_every_page_runs_without_any_fit (test_dashboard.DashboardTests.test_every_page_runs_without_any_fit) ... 2026-11-29 01:02:46.453 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+ok
+test_failed_translation_clears_previous_result (test_dashboard.DashboardTests.test_failed_translation_clears_previous_result) ... 2026-11-29 01:02:48.462 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+ok
+test_missing_artifact_shows_friendly_error (test_dashboard.DashboardTests.test_missing_artifact_shows_friendly_error) ... 2026-11-29 01:02:49.338 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+ok
+test_new_translation_resets_confirmation (test_dashboard.DashboardTests.test_new_translation_resets_confirmation) ... 2026-11-29 01:02:49.488 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+ok
+test_prediction_form_success_empty_and_unknown_words (test_dashboard.DashboardTests.test_prediction_form_success_empty_and_unknown_words) ... 2026-11-29 01:02:50.348 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+ok
+test_quota_exhausted_prepares_original_text_for_direct_model (test_dashboard.DashboardTests.test_quota_exhausted_prepares_original_text_for_direct_model) ... 2026-11-29 01:02:51.909 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+ok
+test_translation_preview_requires_confirmation_and_uses_edited_text (test_dashboard.DashboardTests.test_translation_preview_requires_confirmation_and_uses_edited_text) ... 2026-11-29 01:02:52.759 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+ok
+test_invalid_and_unknown_vocabulary_input (test_dashboard.InferenceTests.test_invalid_and_unknown_vocabulary_input) ... ok
+test_missing_artifact_and_corrupted_checksum_fail (test_dashboard.InferenceTests.test_missing_artifact_and_corrupted_checksum_fail) ... ok
+test_prediction_matches_saved_test_row_for_every_model (test_dashboard.InferenceTests.test_prediction_matches_saved_test_row_for_every_model) ... ok
+test_reloaded_models_match_all_saved_test_predictions_and_metrics (test_dashboard.InferenceTests.test_reloaded_models_match_all_saved_test_predictions_and_metrics) ... ok
+test_changed_saved_prediction_is_rejected (test_models.ModelTests.test_changed_saved_prediction_is_rejected) ... ok
+test_macro_and_weighted_metrics_with_unpredicted_minority (test_models.ModelTests.test_macro_and_weighted_metrics_with_unpredicted_minority) ... ok
+test_active_saved_features_match_dataset_and_have_no_text_overlap (test_pipeline.PipelineTests.test_active_saved_features_match_dataset_and_have_no_text_overlap) ... ok
+test_changed_dataset_checksum_is_rejected (test_pipeline.PipelineTests.test_changed_dataset_checksum_is_rejected) ... ok
+test_cleaning_preserves_negation_and_unicode (test_pipeline.PipelineTests.test_cleaning_preserves_negation_and_unicode) ... ok
+test_rating_boundaries_and_invalid_inputs (test_pipeline.PipelineTests.test_rating_boundaries_and_invalid_inputs) ... ok
+test_ambiguous_language_requires_manual_choice_before_online_request (test_translation.TranslationTests.test_ambiguous_language_requires_manual_choice_before_online_request) ... ok
+test_auto_detected_english_is_preserved_without_rewording (test_translation.TranslationTests.test_auto_detected_english_is_preserved_without_rewording) ... ok
+test_bad_input_does_not_call_translation (test_translation.TranslationTests.test_bad_input_does_not_call_translation) ... ok
+test_chunks_preserve_whole_sentences_and_utf8_limit (test_translation.TranslationTests.test_chunks_preserve_whole_sentences_and_utf8_limit) ... ok
+test_empty_unchanged_or_unrecognized_response_is_rejected (test_translation.TranslationTests.test_empty_unchanged_or_unrecognized_response_is_rejected) ... ok
+test_english_bypasses_online_service (test_translation.TranslationTests.test_english_bypasses_online_service) ... ok
+test_failed_or_timed_out_service_never_falls_back_to_original (test_translation.TranslationTests.test_failed_or_timed_out_service_never_falls_back_to_original) ... ok
+test_free_quota_exhausted_never_becomes_a_translation (test_translation.TranslationTests.test_free_quota_exhausted_never_becomes_a_translation) ... ok
+test_mixed_indonesian_is_not_silently_passed_as_english (test_translation.TranslationTests.test_mixed_indonesian_is_not_silently_passed_as_english) ... ok
+test_model_disagreement_is_reported_without_changing_selected_label (test_translation.TranslationTests.test_model_disagreement_is_reported_without_changing_selected_label) ... ok
+test_negation_and_mixed_opinions_are_flagged_for_review (test_translation.TranslationTests.test_negation_and_mixed_opinions_are_flagged_for_review) ... ok
+test_official_api_sends_plain_original_and_reads_detected_language (test_translation.TranslationTests.test_official_api_sends_plain_original_and_reads_detected_language) ... ok
+test_original_unicode_and_negation_are_sent_without_cleaning (test_translation.TranslationTests.test_original_unicode_and_negation_are_sent_without_cleaning) ... ok
+test_other_translation_errors_do_not_silently_fall_back (test_translation.TranslationTests.test_other_translation_errors_do_not_silently_fall_back) ... ok
+test_quota_fallback_preserves_original_and_labels_direct_mode (test_translation.TranslationTests.test_quota_fallback_preserves_original_and_labels_direct_mode) ... ok
+
+----------------------------------------------------------------------
+Ran 35 tests in 33.426s
+
+OK

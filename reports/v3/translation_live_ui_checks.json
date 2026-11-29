@@ -1,0 +1,123 @@
+{
+  "checked_utc": "2026-11-28T18:01:05.385274+00:00",
+  "base_url": "http://127.0.0.1:8765",
+  "checks": [
+    {
+      "page": "overview",
+      "status": "ready"
+    },
+    {
+      "page": "eda",
+      "status": "ready"
+    },
+    {
+      "interaction": "30 frequent words",
+      "status": "passed"
+    },
+    {
+      "page": "comparison",
+      "status": "ready"
+    },
+    {
+      "page": "evaluation",
+      "status": "ready"
+    },
+    {
+      "interaction": "all evaluation models and normalized matrix",
+      "status": "passed"
+    },
+    {
+      "page": "prediction",
+      "status": "ready"
+    },
+    {
+      "interaction": "English text prepared without online translation",
+      "status": "passed"
+    },
+    {
+      "interaction": "prediction",
+      "model": "naive_bayes",
+      "expected": "Negative",
+      "status": "passed"
+    },
+    {
+      "interaction": "prediction",
+      "model": "logistic_regression",
+      "expected": "Negative",
+      "status": "passed"
+    },
+    {
+      "interaction": "prediction",
+      "model": "linear_svm",
+      "expected": "Negative",
+      "status": "passed"
+    },
+    {
+      "interaction": "prediction",
+      "model": "soft_voting_ensemble",
+      "expected": "Negative",
+      "status": "passed"
+    },
+    {
+      "interaction": "invalid input rejected",
+      "input": "",
+      "status": "passed"
+    },
+    {
+      "interaction": "invalid input rejected",
+      "input": "12345 !!!",
+      "status": "passed"
+    },
+    {
+      "interaction": "invalid input rejected",
+      "input": "qzxv qzxv",
+      "status": "passed"
+    },
+    {
+      "interaction": "Indonesian online translation and sentiment",
+      "status": "passed",
+      "original": "Game ini tidak buruk, saya menikmatinya.",
+      "english": "This game isn't bad. I enjoy it.",
+      "prediction": "Neutral"
+    }
+  ],
+  "dashboard_metrics_match_experiment": true,
+  "observed_comparison_table": {
+    "soft_voting_ensemble": {
+      "Model": "Soft-Voting Ensemble (SVM+LR)",
+      "Accuracy": 85.0464518679581,
+      "Precision macro": 70.96318505039737,
+      "Recall macro": 71.20408880531004,
+      "Macro F1": 71.0799716196767,
+      "Weighted F1": 85.11832241964358,
+      "Pilihan Macro F1": true
+    },
+    "logistic_regression": {
+      "Model": "Logistic Regression",
+      "Accuracy": 84.41391579363511,
+      "Precision macro": 70.43376086508756,
+      "Recall macro": 71.51052966524128,
+      "Macro F1": 70.89110707231505,
+      "Weighted F1": 84.77078780994587,
+      "Pilihan Macro F1": false
+    },
+    "linear_svm": {
+      "Model": "LinearSVC",
+      "Accuracy": 86.86499308163668,
+      "Precision macro": 74.3981099819315,
+      "Recall macro": 64.53514250820457,
+      "Macro F1": 64.27144430235259,
+      "Weighted F1": 84.37636830986493,
+      "Pilihan Macro F1": false
+    },
+    "naive_bayes": {
+      "Model": "Multinomial Naive Bayes",
+      "Accuracy": 80.18383079660012,
+      "Precision macro": 60.03923670130502,
+      "Recall macro": 58.92840228732541,
+      "Macro F1": 58.00066866235151,
+      "Weighted F1": 77.94167120775849,
+      "Pilihan Macro F1": false
+    }
+  }
+}

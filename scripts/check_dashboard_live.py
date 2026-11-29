@@ -5,10 +5,12 @@ python scripts/check_dashboard_live.py. This API flag is for local testing only.
 """
 
 from datetime import datetime, timezone
+import argparse
 import json
 from pathlib import Path
 import sys
 import urllib.request
+import urllib.error
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from src.modeling import MODEL_NAMES
@@ -20,8 +22,11 @@ BASE = 'http://127.0.0.1:8765'
 def interact(**payload):
     request = urllib.request.Request(BASE + '/_stcore/agent/interact',
                                      data=json.dumps(payload).encode(), headers={'Content-Type': 'application/json'})
-    with urllib.request.urlopen(request, timeout=60) as response:
-        snapshot = json.load(response)
+    try:
+        with urllib.request.urlopen(request, timeout=60) as response:
+            snapshot = json.load(response)
+    except urllib.error.HTTPError as error:
+        raise AssertionError(f'Agent API {error.code}: {error.read().decode("utf-8", errors="replace")}') from error
     if snapshot.get('status') != 'ready':
         raise AssertionError(snapshot)
     if any(node['type'] in ['error', 'exception'] for node in nodes(snapshot['tree'])):
@@ -35,7 +40,7 @@ def nodes(node):
         yield from nodes(child)
 
 
-def run():
+def run(output='reports/dashboard_live_checks.json', check_translation=False):
     # The protocol document was read in this session before driving any widgets.
     bundle = load_model_bundle()
     snapshot = interact()
@@ -71,23 +76,49 @@ def run():
             assert chart['spec']['layer'][0]['encoding']['color']['scale']['domain'] == [0, 1]
             checks.append({'interaction': 'all evaluation models and normalized matrix', 'status': 'passed'})
     text = 'I do not like this boring game and its terrible performance.'
+    snapshot = interact(session_id=session, widget_state={'source_language': 'Inggris', 'review_text': text},
+                        trigger={'key': 'translate_submit'})
+    checks.append({'interaction': 'English text prepared without online translation', 'status': 'passed'})
     for name, label in MODEL_NAMES.items():
-        snapshot = interact(session_id=session, widget_state={'prediction_model': label, 'review_text': text}, trigger={'key': 'predict_submit'})
+        snapshot = interact(session_id=session, widget_state={'prediction_model': label,
+                            'meaning_confirmed': True}, trigger={'key': 'predict_submit'})
         expected = predict_sentiment(text, name, bundle)['label']
         headings = [node['props']['body'] for node in nodes(snapshot['tree']) if node['type'] == 'subheader']
         assert expected in headings
         checks.append({'interaction': 'prediction', 'model': name, 'expected': expected, 'status': 'passed'})
-    for text in ['', '12345 !!!', 'qzxvnonexistenttokenxx qzxvnonexistenttokenyy']:
-        snapshot = interact(session_id=session, widget_state={'review_text': text}, trigger={'key': 'predict_submit'})
+    for text in ['', '12345 !!!', 'qzxv qzxv']:
+        snapshot = interact(session_id=session, widget_state={'source_language': 'Inggris', 'review_text': text},
+                            trigger={'key': 'translate_submit'})
+        if text == 'qzxv qzxv':
+            snapshot = interact(session_id=session, widget_state={'meaning_confirmed': True},
+                                trigger={'key': 'predict_submit'})
         assert any(node['type'] == 'warning' for node in nodes(snapshot['tree']))
         checks.append({'interaction': 'invalid input rejected', 'input': text, 'status': 'passed'})
+    if check_translation:
+        original = 'Game ini tidak buruk, saya menikmatinya.'
+        snapshot = interact(session_id=session, widget_state={'source_language': 'Indonesia',
+                            'review_text': original}, trigger={'key': 'translate_submit'})
+        english_node = next(node for node in nodes(snapshot['tree']) if node.get('key') == 'english_review')
+        english = english_node['value']
+        assert english and english != original
+        snapshot = interact(session_id=session, widget_state={'meaning_confirmed': True},
+                            trigger={'key': 'predict_submit'})
+        expected = predict_sentiment(english, 'soft_voting_ensemble', bundle)['label']
+        assert expected in [node['props']['body'] for node in nodes(snapshot['tree']) if node['type'] == 'subheader']
+        checks.append({'interaction': 'Indonesian online translation and sentiment', 'status': 'passed',
+                       'original': original, 'english': english, 'prediction': expected})
     report = {'checked_utc': datetime.now(timezone.utc).isoformat(), 'base_url': BASE,
               'checks': checks, 'dashboard_metrics_match_experiment': True,
               'observed_comparison_table': observed_metrics}
-    destination = PROJECT_ROOT / 'reports/dashboard_live_checks.json'
+    destination = PROJECT_ROOT / output
+    destination.parent.mkdir(parents=True, exist_ok=True)
     destination.write_text(json.dumps(report, indent=2) + '\n', encoding='utf-8')
     print(json.dumps(report, indent=2))
 
 
 if __name__ == '__main__':
-    run()
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--output', default='reports/dashboard_live_checks.json')
+    parser.add_argument('--check-translation', action='store_true')
+    args = parser.parse_args()
+    run(args.output, args.check_translation)

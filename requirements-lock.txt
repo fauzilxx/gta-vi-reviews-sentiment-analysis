@@ -75,3 +75,11 @@ uvicorn==0.54.0
 watchdog==7.1.1
 wcwidth==0.9.5
 websockets==17.4
+googletrans==4.0.2
+httpx==0.29.0
+httpcore==1.0.9
+h2==4.4.1
+hpack==4.2.0
+hyperframe==6.1.0
+langdetect==1.0.9
+six==1.17.0
