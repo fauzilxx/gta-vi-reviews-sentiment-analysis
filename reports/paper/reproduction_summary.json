@@ -1,0 +1,216 @@
+{
+  "v1": {
+    "dataset_values_match": true,
+    "membership_matches": true,
+    "features_match": true,
+    "all_predictions_match": true,
+    "preprocessing_counts": {
+      "raw": 51385,
+      "validated": 51385,
+      "after_identity": 50229,
+      "after_exact_text": 50124,
+      "final": 49981
+    },
+    "models": {
+      "naive_bayes": {
+        "training_seconds": 0.06350500000007742,
+        "metrics": {
+          "accuracy": 0.8211284513805522,
+          "precision_macro": 0.6507645515026166,
+          "recall_macro": 0.5934466027725195,
+          "f1_macro": 0.5725939421115035,
+          "precision_weighted": 0.7831949247362175,
+          "recall_weighted": 0.8211284513805522,
+          "f1_weighted": 0.7900217322236576
+        }
+      },
+      "logistic_regression": {
+        "training_seconds": 1.8219561000005342,
+        "metrics": {
+          "accuracy": 0.8153261304521808,
+          "precision_macro": 0.6909298169941517,
+          "recall_macro": 0.7267899309175426,
+          "f1_macro": 0.6984829965425661,
+          "precision_weighted": 0.8501706814901716,
+          "recall_weighted": 0.8153261304521808,
+          "f1_weighted": 0.8294131475270796
+        }
+      },
+      "linear_svm": {
+        "training_seconds": 2.352980399999069,
+        "metrics": {
+          "accuracy": 0.8381352541016407,
+          "precision_macro": 0.685048187658631,
+          "recall_macro": 0.6782148134687588,
+          "f1_macro": 0.6811678111704272,
+          "precision_weighted": 0.8325601469339456,
+          "recall_weighted": 0.8381352541016407,
+          "f1_weighted": 0.8352246232872879
+        }
+      }
+    }
+  },
+  "v2": {
+    "dataset_values_match": true,
+    "membership_matches": true,
+    "features_match": true,
+    "all_predictions_match": true,
+    "preprocessing_counts": {
+      "raw": 51385,
+      "validated": 51385,
+      "after_identity": 51385,
+      "after_exact_text": 50734,
+      "final": 50589
+    },
+    "models": {
+      "naive_bayes": {
+        "training_seconds": 0.11811599999964528,
+        "metrics": {
+          "accuracy": 0.8018383079660012,
+          "precision_macro": 0.6003923670130502,
+          "recall_macro": 0.5892840228732541,
+          "f1_macro": 0.5800066866235151,
+          "precision_weighted": 0.7648643418768393,
+          "recall_weighted": 0.8018383079660012,
+          "f1_weighted": 0.7794167120775849
+        }
+      },
+      "logistic_regression": {
+        "training_seconds": 10.800131500000134,
+        "metrics": {
+          "accuracy": 0.8441391579363511,
+          "precision_macro": 0.7043376086508756,
+          "recall_macro": 0.7151052966524128,
+          "f1_macro": 0.7089110707231505,
+          "precision_weighted": 0.8517236612262786,
+          "recall_weighted": 0.8441391579363511,
+          "f1_weighted": 0.8477078780994587
+        }
+      },
+      "linear_svm": {
+        "training_seconds": 4.130799800001114,
+        "metrics": {
+          "accuracy": 0.8572840482308757,
+          "precision_macro": 0.7144081925245295,
+          "recall_macro": 0.7078072280653034,
+          "f1_macro": 0.7107674361517283,
+          "precision_weighted": 0.8531009679862418,
+          "recall_weighted": 0.8572840482308757,
+          "f1_weighted": 0.8550957747224992
+        }
+      }
+    }
+  },
+  "v2_controlled": {
+    "dataset_values_match": true,
+    "membership_matches": true,
+    "features_match": true,
+    "all_predictions_match": true,
+    "preprocessing_counts": {
+      "raw": 51385,
+      "retained_v1_population": 49981,
+      "final": 49981
+    },
+    "models": {
+      "naive_bayes": {
+        "training_seconds": 0.12106499999936204,
+        "metrics": {
+          "accuracy": 0.8068227290916367,
+          "precision_macro": 0.621415318410533,
+          "recall_macro": 0.5925192662859566,
+          "f1_macro": 0.5820304745906374,
+          "precision_weighted": 0.7703454031970225,
+          "recall_weighted": 0.8068227290916367,
+          "f1_weighted": 0.7822318025781729
+        }
+      },
+      "logistic_regression": {
+        "training_seconds": 10.301946900000985,
+        "metrics": {
+          "accuracy": 0.8414365746298519,
+          "precision_macro": 0.7000180808857444,
+          "recall_macro": 0.7082901196850248,
+          "f1_macro": 0.7035989826045167,
+          "precision_weighted": 0.8478581980703946,
+          "recall_weighted": 0.8414365746298519,
+          "f1_weighted": 0.8444970571662798
+        }
+      },
+      "linear_svm": {
+        "training_seconds": 4.173748900000646,
+        "metrics": {
+          "accuracy": 0.8523409363745498,
+          "precision_macro": 0.7040737499764878,
+          "recall_macro": 0.6905395289478472,
+          "f1_macro": 0.6959590251632136,
+          "precision_weighted": 0.8440424450554066,
+          "recall_weighted": 0.8523409363745498,
+          "f1_weighted": 0.8478387230988735
+        }
+      }
+    }
+  },
+  "v3": {
+    "dataset_values_match": true,
+    "membership_matches": true,
+    "features_match": true,
+    "all_predictions_match": true,
+    "preprocessing_counts": {
+      "raw": 51385,
+      "validated": 51385,
+      "after_identity": 51385,
+      "after_exact_text": 50734,
+      "final": 50589
+    },
+    "models": {
+      "naive_bayes": {
+        "training_seconds": 0.11814870000125666,
+        "metrics": {
+          "accuracy": 0.8018383079660012,
+          "precision_macro": 0.6003923670130502,
+          "recall_macro": 0.5892840228732541,
+          "f1_macro": 0.5800066866235151,
+          "precision_weighted": 0.7648643418768393,
+          "recall_weighted": 0.8018383079660012,
+          "f1_weighted": 0.7794167120775849
+        }
+      },
+      "logistic_regression": {
+        "training_seconds": 10.698191500001485,
+        "metrics": {
+          "accuracy": 0.8441391579363511,
+          "precision_macro": 0.7043376086508756,
+          "recall_macro": 0.7151052966524128,
+          "f1_macro": 0.7089110707231505,
+          "precision_weighted": 0.8517236612262786,
+          "recall_weighted": 0.8441391579363511,
+          "f1_weighted": 0.8477078780994587
+        }
+      },
+      "linear_svm": {
+        "training_seconds": 15.718204799999512,
+        "metrics": {
+          "accuracy": 0.8686499308163669,
+          "precision_macro": 0.7439810998193149,
+          "recall_macro": 0.6453514250820457,
+          "f1_macro": 0.642714443023526,
+          "precision_weighted": 0.8439833540327036,
+          "recall_weighted": 0.8686499308163669,
+          "f1_weighted": 0.8437636830986492
+        }
+      },
+      "soft_voting_ensemble": {
+        "training_seconds": 27.633552100000088,
+        "metrics": {
+          "accuracy": 0.850464518679581,
+          "precision_macro": 0.7096318505039737,
+          "recall_macro": 0.7120408880531004,
+          "f1_macro": 0.710799716196767,
+          "precision_weighted": 0.8519221199357055,
+          "recall_weighted": 0.850464518679581,
+          "f1_weighted": 0.8511832241964358
+        }
+      }
+    }
+  }
+}

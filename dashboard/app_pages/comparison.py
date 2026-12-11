@@ -4,11 +4,13 @@ import streamlit as st
 from dashboard.components import METRICS, comparison_frame, metric_row, page_header, score_table
 from dashboard.data import get_bundle, signature
 from src.modeling import MODEL_NAMES
+from src.experiments import get_experiment
 
-page_header('Perbandingan model', 'Tiga model utama dan satu gabungan pada ujian yang sama',
+page_header('Perbandingan model', 'Bandingkan model pada eksperimen yang sama',
             'Bandingkan performa dari prediksi aktual pada test set yang sama. '
             '**Macro F1** menjadi acuan utama karena setiap kelas mendapat bobot setara.')
 result = get_bundle(signature()).evaluation
+st.caption(get_experiment(signature()[0]).title)
 best = result['ranking_macro_f1'][0]
 best_metrics = result['models'][best]['metrics']
 st.badge(f'Terbaik pada Macro F1: {MODEL_NAMES[best]}', icon=':material/workspace_premium:', color='green')
@@ -33,7 +35,22 @@ with st.container(border=True):
     st.subheader('Mengapa tidak memilih dari Accuracy saja?')
     st.markdown('Accuracy dapat terlihat tinggi saat kelas mayoritas dikenali dengan baik, '
                 'meskipun Neutral sering salah. Lihat performa setiap kelas pada halaman Model evaluation.')
+    limitation = ('Sebagian data ujian pengembangan pernah terlibat dalam pemilihan pengaturan terdahulu. '
+                  if signature()[0] in ('v2', 'v3') else
+                  'Perbandingan dengan hasil historis bersifat retrospektif. ')
     st.caption('Setiap model memakai pengaturannya masing-masing; LR dan SVM memberi perhatian '
-               'tambahan pada kategori yang sedikit. Gabungan memakai penilaian SVM dan LR. '
-               'Sebagian data ujian pernah terlibat dalam pemilihan pengaturan terdahulu. '
+                'tambahan pada kategori yang sedikit. Gabungan tersedia pada V3. '
+               + limitation +
                'Karena itu, hasil ini belum membuktikan model pasti lebih baik pada data baru.')
+
+st.subheader('V1 dan V2 Controlled · perbandingan utama')
+st.caption('Populasi, label, serta keanggotaan test sama. Cleaning, fitur, dan konfigurasi berubah '
+           'bersamaan; selisih bukan pengaruh fitur karakter saja. Perbandingan bersifat retrospektif.')
+import pandas as pd
+main_rows = []
+for experiment in ('v1', 'v2_controlled'):
+    saved = get_bundle(signature(experiment)).evaluation
+    for name, info in saved['models'].items():
+        main_rows.append({'Eksperimen': get_experiment(experiment).title, 'Model': MODEL_NAMES[name],
+                          **{label: info['metrics'][metric] for metric, label in METRICS.items()}})
+score_table(pd.DataFrame(main_rows), 'Enam kombinasi model pada V1 dan V2 Controlled sesuai Tabel XIV laporan')

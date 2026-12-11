@@ -1,0 +1,194 @@
+{
+  "experiments": {
+    "v1": {
+      "features": {
+        "train": {
+          "shape": [
+            39985,
+            20000
+          ],
+          "zero_vectors": 117,
+          "class_counts": {
+            "Negative": 20242,
+            "Positive": 16740,
+            "Neutral": 3003
+          }
+        },
+        "test": {
+          "shape": [
+            9996,
+            20000
+          ],
+          "zero_vectors": 26,
+          "class_counts": {
+            "Negative": 5060,
+            "Positive": 4185,
+            "Neutral": 751
+          }
+        },
+        "overlap_clean_text": 0
+      },
+      "experiment": "v1",
+      "test_rows": 9996,
+      "models": {
+        "naive_bayes": {
+          "predictions_match": true,
+          "metrics_match": true
+        },
+        "logistic_regression": {
+          "predictions_match": true,
+          "metrics_match": true
+        },
+        "linear_svm": {
+          "predictions_match": true,
+          "metrics_match": true
+        }
+      },
+      "training_performed": false
+    },
+    "v2_controlled": {
+      "features": {
+        "train": {
+          "shape": [
+            39985,
+            55000
+          ],
+          "zero_vectors": 28,
+          "class_counts": {
+            "Negative": 20242,
+            "Positive": 16740,
+            "Neutral": 3003
+          }
+        },
+        "test": {
+          "shape": [
+            9996,
+            55000
+          ],
+          "zero_vectors": 6,
+          "class_counts": {
+            "Negative": 5060,
+            "Positive": 4185,
+            "Neutral": 751
+          }
+        },
+        "overlap_clean_text": 0
+      },
+      "experiment": "v2_controlled",
+      "test_rows": 9996,
+      "models": {
+        "logistic_regression": {
+          "predictions_match": true,
+          "metrics_match": true
+        },
+        "linear_svm": {
+          "predictions_match": true,
+          "metrics_match": true
+        },
+        "naive_bayes": {
+          "predictions_match": true,
+          "metrics_match": true
+        }
+      },
+      "training_performed": false
+    },
+    "v2": {
+      "features": {
+        "train": {
+          "shape": [
+            40471,
+            55000
+          ],
+          "zero_vectors": 23,
+          "class_counts": {
+            "Negative": 20555,
+            "Positive": 16885,
+            "Neutral": 3031
+          }
+        },
+        "test": {
+          "shape": [
+            10118,
+            55000
+          ],
+          "zero_vectors": 8,
+          "class_counts": {
+            "Negative": 5139,
+            "Positive": 4221,
+            "Neutral": 758
+          }
+        },
+        "overlap_clean_text": 0
+      },
+      "experiment": "v2",
+      "test_rows": 10118,
+      "models": {
+        "logistic_regression": {
+          "predictions_match": true,
+          "metrics_match": true
+        },
+        "linear_svm": {
+          "predictions_match": true,
+          "metrics_match": true
+        },
+        "naive_bayes": {
+          "predictions_match": true,
+          "metrics_match": true
+        }
+      },
+      "training_performed": false
+    },
+    "v3": {
+      "features": {
+        "train": {
+          "shape": [
+            40471,
+            55000
+          ],
+          "zero_vectors": 23,
+          "class_counts": {
+            "Negative": 20555,
+            "Positive": 16885,
+            "Neutral": 3031
+          }
+        },
+        "test": {
+          "shape": [
+            10118,
+            55000
+          ],
+          "zero_vectors": 8,
+          "class_counts": {
+            "Negative": 5139,
+            "Positive": 4221,
+            "Neutral": 758
+          }
+        },
+        "overlap_clean_text": 0
+      },
+      "experiment": "v3",
+      "test_rows": 10118,
+      "models": {
+        "naive_bayes": {
+          "predictions_match": true,
+          "metrics_match": true
+        },
+        "logistic_regression": {
+          "predictions_match": true,
+          "metrics_match": true
+        },
+        "linear_svm": {
+          "predictions_match": true,
+          "metrics_match": true
+        },
+        "soft_voting_ensemble": {
+          "predictions_match": true,
+          "metrics_match": true
+        }
+      },
+      "training_performed": false
+    }
+  },
+  "verified_model_experiment_pairs": 13,
+  "training_performed": false
+}

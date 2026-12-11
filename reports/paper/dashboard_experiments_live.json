@@ -1,0 +1,106 @@
+{
+  "checks": [
+    {
+      "experiment": "v1",
+      "page": "overview",
+      "status": "ready"
+    },
+    {
+      "experiment": "v1",
+      "page": "eda",
+      "status": "ready"
+    },
+    {
+      "experiment": "v1",
+      "page": "comparison",
+      "status": "ready"
+    },
+    {
+      "experiment": "v1",
+      "page": "evaluation",
+      "status": "ready"
+    },
+    {
+      "experiment": "v1",
+      "page": "prediction",
+      "status": "ready"
+    },
+    {
+      "experiment": "v2_controlled",
+      "page": "overview",
+      "status": "ready"
+    },
+    {
+      "experiment": "v2_controlled",
+      "page": "eda",
+      "status": "ready"
+    },
+    {
+      "experiment": "v2_controlled",
+      "page": "comparison",
+      "status": "ready"
+    },
+    {
+      "experiment": "v2_controlled",
+      "page": "evaluation",
+      "status": "ready"
+    },
+    {
+      "experiment": "v2_controlled",
+      "page": "prediction",
+      "status": "ready"
+    },
+    {
+      "experiment": "v2",
+      "page": "overview",
+      "status": "ready"
+    },
+    {
+      "experiment": "v2",
+      "page": "eda",
+      "status": "ready"
+    },
+    {
+      "experiment": "v2",
+      "page": "comparison",
+      "status": "ready"
+    },
+    {
+      "experiment": "v2",
+      "page": "evaluation",
+      "status": "ready"
+    },
+    {
+      "experiment": "v2",
+      "page": "prediction",
+      "status": "ready"
+    },
+    {
+      "experiment": "v3",
+      "page": "overview",
+      "status": "ready"
+    },
+    {
+      "experiment": "v3",
+      "page": "eda",
+      "status": "ready"
+    },
+    {
+      "experiment": "v3",
+      "page": "comparison",
+      "status": "ready"
+    },
+    {
+      "experiment": "v3",
+      "page": "evaluation",
+      "status": "ready"
+    },
+    {
+      "experiment": "v3",
+      "page": "prediction",
+      "status": "ready"
+    }
+  ],
+  "all_passed": true,
+  "online_translation_called": false
+}

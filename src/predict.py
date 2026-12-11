@@ -12,12 +12,12 @@ import pandas as pd
 
 from sklearn.pipeline import FeatureUnion
 
-from src.artifacts import environment, sha256
-from src.modeling import CLASSES, MODEL_NAMES
+from src.artifacts import environment, sha256, json_safe_params
+from src.modeling import CLASSES
 from src.preprocessing import clean_text
+from src.experiments import DEFAULT_EXPERIMENT, get_experiment
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
-ACTIVE_EXPERIMENT = 'v3'
 
 
 @dataclass(frozen=True)
@@ -41,19 +41,14 @@ def resolve_project_file(root, filename):
     return path
 
 
-def _json_safe_params(params):
-    return {k: (v if isinstance(v, (str, int, float, bool, list, dict, type(None))) else repr(v))
-            for k, v in params.items()}
-
-
-def artifact_signature(root=PROJECT_ROOT):
+def artifact_signature(root=PROJECT_ROOT, experiment=DEFAULT_EXPERIMENT):
     """Cheap cache invalidation when a file used by the dashboard changes."""
     root = Path(root)
-    files = [root / 'data/processed/v2/processed_reviews_v2.csv', root / 'src/preprocessing.py',
-             *sorted((root / 'data/processed/v2').glob('*')),
-             *sorted((root / 'models/v2').glob('*')),
-             *sorted((root / 'models/v3').glob('*')),
-             *sorted((root / 'reports/v3').rglob('*'))]
+    spec = get_experiment(experiment)
+    files = [root / spec.dataset, root / 'src/preprocessing.py', root / spec.vectorizer,
+             *sorted((root / spec.features_dir).glob('*')),
+             *sorted((root / spec.models_dir).glob('*')),
+             *sorted((root / spec.reports_dir).rglob('*'))]
     return tuple((str(path), path.stat().st_mtime_ns, path.stat().st_size)
                  for path in files if path.is_file())
 
@@ -64,15 +59,16 @@ def _vectorizer_dim(vectorizer):
     return len(vectorizer.vocabulary_)
 
 
-def load_model_bundle(root=PROJECT_ROOT):
+def load_model_bundle(root=PROJECT_ROOT, experiment=DEFAULT_EXPERIMENT):
     """Validate saved artifact checksums/versions and load; never fit or split."""
     root = Path(root).resolve()
-    features_path = root / 'data/processed/v2/manifest.json'
-    training_path = root / 'models/v3/training_manifest.json'
+    spec = get_experiment(experiment)
+    features_path = root / spec.feature_manifest
+    training_path = root / spec.training_manifest
     features = read_json(features_path)
     training = read_json(training_path)
-    evaluation = read_json(root / 'reports/v3/evaluation.json')
-    verification = read_json(root / 'reports/v3/evaluation_verification.json')
+    evaluation = read_json(root / spec.evaluation_path)
+    verification = read_json(root / spec.verification_path)
     if environment() != features['environment'] or environment() != training['environment']:
         raise ValueError('Versi Python/paket tidak sesuai environment model tersimpan')
     if sha256(features_path) != training['feature_manifest_sha256'] or sha256(features_path) != evaluation['feature_manifest_sha256']:
@@ -83,7 +79,7 @@ def load_model_bundle(root=PROJECT_ROOT):
         for filename, expected in paths.items():
             if sha256(resolve_project_file(root, filename)) != expected:
                 raise ValueError(f'Checksum artifact tidak sesuai: {Path(filename).name}')
-    if sha256(root / 'data/processed/v2/processed_reviews_v2.csv') != features['dataset_sha256']:
+    if sha256(root / spec.dataset) != features['dataset_sha256']:
         raise ValueError('Dataset processed berbeda dari eksperimen')
     if features['cleaning_version'] not in {'legacy-v1', 'unicode-v2'}:
         raise ValueError('Versi cleaning artifact belum didukung untuk eksperimen ini')
@@ -93,9 +89,9 @@ def load_model_bundle(root=PROJECT_ROOT):
     if sha256(plan_path) != training['plan_sha256']:
         raise ValueError('Rencana training tidak sesuai model tersimpan')
     plan = read_json(plan_path)
-    if set(training['models']) != set(MODEL_NAMES) or set(evaluation['models']) != set(MODEL_NAMES):
-        raise ValueError('Ketiga model belum lengkap')
-    vector_path = root / 'models/v2/tfidf_vectorizer.pkl'
+    if set(training['models']) != set(spec.model_keys) or set(evaluation['models']) != set(spec.model_keys):
+        raise ValueError('Daftar model tidak sesuai eksperimen')
+    vector_path = root / spec.vectorizer
     if vector_path.resolve() not in {resolve_project_file(root, name) for name in features['files']}:
         raise ValueError('Vectorizer tidak terdaftar pada manifest')
     vectorizer = joblib.load(vector_path)
@@ -108,7 +104,7 @@ def load_model_bundle(root=PROJECT_ROOT):
         model = joblib.load(path)
         if model.n_features_in_ != expected_dim or list(model.classes_) != CLASSES:
             raise ValueError(f'Dimensi/kelas model tidak sesuai vectorizer: {name}')
-        if _json_safe_params(model.get_params()) != info['parameters'] or _json_safe_params(model.get_params()) != plan['models'][name]:
+        if json_safe_params(model.get_params()) != info['parameters'] or json_safe_params(model.get_params()) != plan['models'][name]:
             raise ValueError(f'Konfigurasi model tidak sesuai rencana: {name}')
         models[name] = model
     if evaluation['classes'] != CLASSES:
@@ -133,29 +129,35 @@ def predict_sentiment(text, model_name, bundle):
     label = str(bundle.models[model_name].predict(matrix)[0])
     if label not in CLASSES:
         raise ValueError('Model menghasilkan kelas yang tidak dikenal')
-    probs = bundle.models[model_name].predict_proba(matrix)[0]
-    prob_map = {str(cls): float(p) for cls, p in zip(bundle.models[model_name].classes_, probs)}
+    model = bundle.models[model_name]
+    is_probability = hasattr(model, 'predict_proba')
+    scores = model.predict_proba(matrix)[0] if is_probability else model.decision_function(matrix)[0]
+    prob_map = {str(cls): float(p) for cls, p in zip(model.classes_, scores)}
     return {
         'label': label,
         'model': model_name,
         'clean_text': cleaned,
         'recognized_features': int(matrix.nnz),
         'confidence': float(max(prob_map.values())),
-        'probabilities': prob_map,
+        'probabilities': prob_map if is_probability else {},
+        'scores': prob_map,
+        'score_kind': 'probability' if is_probability else 'margin',
     }
 
 
-def load_reviews(root=PROJECT_ROOT):
+def load_reviews(root=PROJECT_ROOT, experiment=DEFAULT_EXPERIMENT):
     root = Path(root)
-    path = root / 'data/processed/v2/processed_reviews_v2.csv'
-    manifest = read_json(root / 'data/processed/v2/manifest.json')
+    spec = get_experiment(experiment)
+    path = root / spec.dataset
+    manifest = read_json(root / spec.feature_manifest)
     if sha256(path) != manifest['dataset_sha256']:
         raise ValueError('Dataset berubah dari eksperimen')
     frame = pd.read_csv(path, usecols=['platform', 'published_date', 'score', 'clean_text', 'sentiment'])
     if frame.isna().any().any() or set(frame.sentiment) != set(CLASSES):
         raise ValueError('Dataset tidak lengkap')
     expected = np.select([frame.score <= 4, frame.score <= 7], ['Negative', 'Neutral'], default='Positive')
-    if not frame.score.between(0, 10).all() or not frame.sentiment.eq(expected).all():
+    if (not frame.score.between(0, 10).all() or not frame.score.mod(1).eq(0).all()
+            or not frame.sentiment.eq(expected).all()):
         raise ValueError('Label dataset tidak sesuai strategi rating')
     frame['text_length'] = frame.clean_text.str.len()
     return frame

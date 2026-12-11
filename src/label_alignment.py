@@ -1,9 +1,6 @@
-"""Quantify alignment between rating-proxy labels (0-4 / 5-7 / 8-10) and human annotations.
+"""Bandingkan proksi rating dengan anotasi tersimpan yang asalnya belum terverifikasi.
 
-Reads reports/label_review_annotated.csv (kept separate from reports/label_review_sample.csv
-so re-running src.audit never overwrites human annotations) and writes:
-- reports/label_alignment_summary.json
-- reports/label_alignment_report.md
+Input: data/annotations/. Output: reports/paper/label_alignment_*.
 """
 
 import json
@@ -16,10 +13,10 @@ from src.modeling import CLASSES
 
 
 def evaluate_label_alignment(
-    sample_path: str | Path = "reports/label_review_sample.csv",
-    annotated_path: str | Path = "reports/label_review_annotated.csv",
-    output_json: str | Path = "reports/label_alignment_summary.json",
-    output_md: str | Path = "reports/label_alignment_report.md",
+    sample_path: str | Path = "data/annotations/label_review_sample.csv",
+    annotated_path: str | Path = "data/annotations/label_review_annotated.csv",
+    output_json: str | Path = "reports/paper/label_alignment_summary.json",
+    output_md: str | Path = "reports/paper/label_alignment_report.md",
 ) -> dict:
     sample_df = pd.read_csv(sample_path)
     annotated_df = pd.read_csv(annotated_path)
@@ -27,11 +24,15 @@ def evaluate_label_alignment(
     if len(annotated_df) != len(sample_df):
         raise ValueError(f"Row count mismatch: expected {len(sample_df)}, got {len(annotated_df)}")
     if not annotated_df["review_id"].equals(sample_df["review_id"]):
-        raise ValueError("review_id order/values do not match reports/label_review_sample.csv")
+        raise ValueError("review_id order/values do not match the annotation sample")
     if not annotated_df["sentiment"].equals(sample_df["sentiment"]):
-        raise ValueError("Rating-proxy sentiment column does not match reports/label_review_sample.csv")
+        raise ValueError("Rating-proxy sentiment column does not match the annotation sample")
+    for column in ['review_text', 'score']:
+        if not annotated_df[column].equals(sample_df[column]):
+            raise ValueError(f'Isi anotasi berbeda dari sampel: {column}')
 
     human = annotated_df["human_sentiment"].astype(str).str.strip()
+    annotated_df['human_sentiment'] = human
     invalid = set(human) - set(CLASSES)
     if invalid:
         raise ValueError(f"Invalid or blank human_sentiment values found: {sorted(invalid)}")
@@ -58,6 +59,7 @@ def evaluate_label_alignment(
     ].to_dict(orient="records")
 
     summary = {
+        "annotation_provenance": "Asal, identitas, dan protokol anotator belum terverifikasi; bukan validasi manusia menyeluruh.",
         "sample_size": int(len(annotated_df)),
         "exact_agreement": agreement,
         "exact_matches": int((proxy == human).sum()),
@@ -70,10 +72,15 @@ def evaluate_label_alignment(
         "disagreements": disagreements,
     }
 
+    Path(output_json).parent.mkdir(parents=True, exist_ok=True)
+    Path(output_md).parent.mkdir(parents=True, exist_ok=True)
     Path(output_json).write_text(json.dumps(summary, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
 
     lines = [
-        "# Rating-Proxy vs. Human Sentiment Alignment (60-Row Training Sample)",
+        "# Kesesuaian proksi rating dan anotasi tersimpan",
+        "",
+        summary['annotation_provenance'],
+        "Sampel berstrata seimbang; hasil bukan estimasi kesesuaian label seluruh populasi atau reliabilitas antarpenilai.",
         "",
         f"- **Sample size:** {summary['sample_size']} reviews (20 per rating bucket from training split)",
         f"- **Exact agreement:** {summary['exact_matches']}/{summary['sample_size']} ({agreement:.1%})",
@@ -81,7 +88,7 @@ def evaluate_label_alignment(
         "",
         "## Per-Bucket Alignment",
         "",
-        "| Rating Bucket | Sampled | Matches | Alignment | Human Label Breakdown |",
+        "| Kategori rating | Sampel | Cocok | Kesesuaian | Distribusi anotasi |",
         "|---|---:|---:|---:|---|",
     ]
     for bucket in CLASSES:
@@ -94,7 +101,7 @@ def evaluate_label_alignment(
 
     lines.extend([
         "",
-        "## Confusion Matrix (Rows = Rating Proxy, Columns = Human Sentiment)",
+        "## Confusion matrix (baris proksi rating, kolom anotasi tersimpan)",
         "",
         "| Proxy \\\\ Human | Negative | Neutral | Positive |",
         "|---|---:|---:|---:|",
@@ -106,10 +113,10 @@ def evaluate_label_alignment(
         "",
         "## Key Finding",
         "",
-        "- **Positive (8–10)** and **Negative (0–4)** align strongly with human text sentiment "
+        "- Pada sampel ini, **Positive (8–10)** dan **Negative (0–4)** cocok dengan anotasi tersimpan "
         f"({per_bucket['Positive']['alignment_rate']:.0%} and {per_bucket['Negative']['alignment_rate']:.0%}).",
         f"- **Neutral (5–7)** aligns only **{per_bucket['Neutral']['alignment_rate']:.0%}** of the time; "
-        "most 5–7 reviews express predominantly negative criticism in text despite a mid-range numeric score.",
+        "Hasil ini tidak membuktikan asal anotasi atau penyebab kesalahan model.",
     ])
 
     Path(output_md).write_text("\n".join(lines) + "\n", encoding="utf-8")

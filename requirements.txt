@@ -4,12 +4,9 @@ numpy==2.5.5
 scipy==1.18.1
 scikit-learn==1.9.1
 matplotlib>=3.7.0
-seaborn>=0.12.0
-plotly>=5.15.0
 streamlit==1.67.0
 altair==6.3.0
 joblib==1.6.0
-nltk>=3.8.0
 # Online translation for new reviews only; persisted models remain unchanged.
 googletrans==4.0.2
 httpx==0.29.0

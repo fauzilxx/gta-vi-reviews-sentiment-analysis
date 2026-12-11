@@ -47,6 +47,26 @@ def compute_metrics(y_true, y_pred):
     return metrics, report, confusion_matrix(y_true, y_pred, labels=CLASSES)
 
 
+def make_models(experiment='v3'):
+    """Konfigurasi beku Tabel X; perubahan metode harus menjadi eksperimen baru."""
+    from src.experiments import get_experiment
+    get_experiment(experiment)
+    initial = experiment == 'v1'
+    models = {
+        'naive_bayes': MultinomialNB(alpha=1.0, fit_prior=True),
+        'logistic_regression': LogisticRegression(
+            C=1.0, class_weight='balanced' if initial else
+            {'Negative': 1.0, 'Neutral': 4.0, 'Positive': 1.0},
+            solver='lbfgs', max_iter=2000, tol=1e-4, random_state=42),
+        'linear_svm': LinearSVC(C=1.0 if initial else .25, class_weight='balanced',
+            dual='auto', max_iter=10000, tol=1e-4, random_state=42),
+    }
+    if experiment == 'v3':
+        models['linear_svm'] = CalibratedClassifierCV(models['linear_svm'], method='sigmoid', cv=5)
+        models['soft_voting_ensemble'] = ThresholdCalibratedEnsemble(weights=(1, 2), neutral_multiplier=1.3)
+    return models
+
+
 class ThresholdCalibratedEnsemble(BaseEstimator, ClassifierMixin):
     """Soft-voting ensemble of Calibrated LinearSVC + LogisticRegression with Neutral multiplier."""
 

@@ -1,0 +1,170 @@
+{
+  "raw_snapshot": {
+    "path": "E:\\gta-vi-reviews\\data\\raw\\paper_snapshot.csv",
+    "sha256": "6c2b890e39b4464ea98946bceee3d3ee451123fe9b0ffe236d9f7f1e8c50dfeb",
+    "rows": 51385,
+    "columns": [
+      "platform",
+      "review_id",
+      "published_date",
+      "score",
+      "review_text"
+    ],
+    "dtypes": {
+      "platform": "str",
+      "review_id": "str",
+      "published_date": "str",
+      "score": "int64",
+      "review_text": "str"
+    },
+    "missing": {
+      "platform": 0,
+      "review_id": 0,
+      "published_date": 0,
+      "score": 0,
+      "review_text": 0
+    },
+    "exact_duplicate_rows": 0,
+    "duplicate_review_ids": 1156,
+    "duplicate_platform_review_ids": 0,
+    "duplicate_review_texts": 651,
+    "score_distribution": {
+      "0": 14956,
+      "1": 4167,
+      "2": 2594,
+      "3": 2186,
+      "4": 2234,
+      "5": 1657,
+      "6": 1080,
+      "7": 1107,
+      "8": 1198,
+      "9": 2109,
+      "10": 18097
+    },
+    "platform_distribution": {
+      "playstation-5": 46317,
+      "xbox-series-x": 5068
+    },
+    "date_range": [
+      "2026-11-19",
+      "2026-11-24"
+    ]
+  },
+  "raw_workspace": {
+    "path": "E:\\gta-vi-reviews\\data\\raw\\gta_vi_reviews.csv",
+    "sha256": "1ece2effb86a11e1b2714b5aa86b78de32c9de708689f04238f6e7aa7dd32d8d",
+    "rows": 51385,
+    "columns": [
+      "platform",
+      "review_id",
+      "published_date",
+      "score",
+      "review_text"
+    ],
+    "dtypes": {
+      "platform": "str",
+      "review_id": "str",
+      "published_date": "str",
+      "score": "int64",
+      "review_text": "str"
+    },
+    "missing": {
+      "platform": 0,
+      "review_id": 0,
+      "published_date": 0,
+      "score": 0,
+      "review_text": 0
+    },
+    "exact_duplicate_rows": 0,
+    "duplicate_review_ids": 1156,
+    "duplicate_platform_review_ids": 0,
+    "duplicate_review_texts": 651,
+    "score_distribution": {
+      "0": 14956,
+      "1": 4167,
+      "2": 2594,
+      "3": 2186,
+      "4": 2234,
+      "5": 1657,
+      "6": 1080,
+      "7": 1107,
+      "8": 1198,
+      "9": 2109,
+      "10": 18097
+    },
+    "platform_distribution": {
+      "playstation-5": 46317,
+      "xbox-series-x": 5068
+    },
+    "date_range": [
+      "2026-11-19",
+      "2026-11-24"
+    ]
+  },
+  "experiments": {
+    "v1": {
+      "dataset_sha256": "1ade51d4122526283a555a110becbc2895694464cbfcb64a64b7ddd6e04c434b",
+      "rows": 49981,
+      "sentiment_counts": {
+        "Negative": 25302,
+        "Positive": 20925,
+        "Neutral": 3754
+      },
+      "split_counts": {
+        "train": 39985,
+        "test": 9996
+      },
+      "overlap_clean_text": 0,
+      "overlap_profile_ids": 0,
+      "role": "Eksperimen awal; bukan konfigurasi utama."
+    },
+    "v2_controlled": {
+      "dataset_sha256": "1189f2eea87996dc60f0c177f0e88b3a81c36c7d41bace6ceb3d020addd3c45d",
+      "rows": 49981,
+      "sentiment_counts": {
+        "Negative": 25302,
+        "Positive": 20925,
+        "Neutral": 3754
+      },
+      "split_counts": {
+        "train": 39985,
+        "test": 9996
+      },
+      "overlap_clean_text": 0,
+      "overlap_profile_ids": 0,
+      "role": "Perbandingan utama retrospektif; populasi dan keanggotaan split V1 tetap."
+    },
+    "v2": {
+      "dataset_sha256": "b03b55e5176b7d4515746bd0027e7b694a7179cb016eced43b81a7403fa663d5",
+      "rows": 50589,
+      "sentiment_counts": {
+        "Negative": 25694,
+        "Positive": 21106,
+        "Neutral": 3789
+      },
+      "split_counts": {
+        "train": 40471,
+        "test": 10118
+      },
+      "overlap_clean_text": 0,
+      "overlap_profile_ids": 187,
+      "role": "Pengembangan eksploratif; test belum independen."
+    },
+    "v3": {
+      "dataset_sha256": "b03b55e5176b7d4515746bd0027e7b694a7179cb016eced43b81a7403fa663d5",
+      "rows": 50589,
+      "sentiment_counts": {
+        "Negative": 25694,
+        "Positive": 21106,
+        "Neutral": 3789
+      },
+      "split_counts": {
+        "train": 40471,
+        "test": 10118
+      },
+      "overlap_clean_text": 0,
+      "overlap_profile_ids": 187,
+      "role": "Dashboard terbaru; eksploratif, test dan validasi internal memiliki keterbatasan."
+    }
+  }
+}

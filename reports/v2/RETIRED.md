@@ -1,1 +1,0 @@
-Eksperimen historis tidak aktif. Test awal beririsan dengan data CV (7.939/10.118 teks). Jangan gunakan sebagai bukti peningkatan. Versi aktif dan perbandingan terkontrol: ../v2_controlled/version_comparison.md

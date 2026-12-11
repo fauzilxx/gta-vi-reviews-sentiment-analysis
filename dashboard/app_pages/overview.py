@@ -3,11 +3,14 @@ import streamlit as st
 from dashboard.components import count_chart, metric_row, page_header
 from dashboard.data import get_bundle, get_reviews, signature
 from src.modeling import CLASSES, MODEL_NAMES
+from src.experiments import get_experiment
 
 page_header('Ringkasan', 'Apa cerita di balik ulasan GTA VI?',
-            'Eksplorasi ulasan pengguna dan bandingkan tiga classifier serta satu ensemble untuk memprediksi '
+            'Eksplorasi ulasan pengguna dan bandingkan konfigurasi eksperimen dalam laporan untuk memprediksi '
             '**Negative**, **Neutral**, atau **Positive** dari teks.')
 token = signature()
+spec = get_experiment(token[0])
+st.caption(spec.title + ' · ' + spec.role)
 bundle = get_bundle(token)
 reviews = get_reviews(token)
 result = bundle.evaluation
@@ -26,7 +29,7 @@ with st.container(border=True):
 with st.container(horizontal=True, gap='medium'):
     with st.container(border=True, width=440):
         st.subheader('Eksperimen yang dapat dibandingkan')
-        st.markdown('Multinomial Naive Bayes, Logistic Regression, SVM terkalibrasi, dan ensemble memakai '
+        st.markdown('Model dalam eksperimen terpilih memakai '
                     'fitur TF-IDF serta pembagian data yang sama. Teks bersih identik '
                     'dikelompokkan agar tidak melintasi training dan testing.')
         st.caption('Data ulasan: ' + str(reviews.published_date.min()) + ' sampai ' + str(reviews.published_date.max()))
@@ -44,6 +47,13 @@ st.markdown('**Negative: rating 0–4** · **Neutral: rating 5–7** · **Positi
 st.caption('Sumber yang diberikan pemilik proyek: [Kaggle — GTA VI user reviews]'
            '(https://www.kaggle.com/datasets/ektarr/gta-vi-user-reviews/data). '
            'Versi unduhan, lisensi, dan arti review_id belum terverifikasi independen. '
-           'Dashboard menampilkan V3. Sebagian data ujian pernah terlibat dalam '
-           'pemilihan pengaturan terdahulu, sehingga hasil masih perlu diperiksa pada ulasan baru. '
-           'Perkembangan V1 sampai V3 dijelaskan dalam laporan proyek.')
+           'Hasil pengembangan V2/V3 bersifat eksploratif; test belum independen dari riwayat '
+           'pemilihan konfigurasi. Perbandingan utama laporan memakai V2 Controlled pada split V1.')
+
+st.subheader('Perbandingan utama dalam laporan')
+main = get_bundle(signature('v2_controlled')).evaluation
+main_best = main['ranking_macro_f1'][0]
+st.markdown(f'**{MODEL_NAMES[main_best]}** memperoleh Macro F1 tertinggi '
+            f'**{main["models"][main_best]["metrics"]["f1_macro"]:.2%}** pada '
+            f'**{main["test_rows"]:,}** ulasan uji V2 Controlled. '
+            'Nilai ini berbeda dari hasil pengembangan V3 pada 10.118 ulasan uji.')

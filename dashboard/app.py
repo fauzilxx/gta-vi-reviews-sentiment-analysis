@@ -7,7 +7,8 @@ import sys
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 import streamlit as st
-from dashboard.data import get_bundle, signature
+from dashboard.data import get_bundle, signature, reset_experiment_state
+from src.experiments import DEFAULT_EXPERIMENT, EXPERIMENTS
 
 st.set_page_config(page_title='GTA VI · Sentiment lab', page_icon=':material/analytics:', layout='wide')
 
@@ -15,6 +16,10 @@ with st.sidebar:
     st.title('GTA VI')
     st.caption('SENTIMENT LAB')
     st.markdown('Baca pola ulasan, bandingkan model, dan coba prediksi baru.')
+    st.selectbox('Eksperimen laporan', list(EXPERIMENTS),
+                 index=list(EXPERIMENTS).index(DEFAULT_EXPERIMENT),
+                 format_func=lambda key: EXPERIMENTS[key].title,
+                 key='experiment', on_change=reset_experiment_state)
 
 pages = st.navigation([
     st.Page('app_pages/overview.py', title='Ringkasan', icon=':material/dashboard:', default=True),
@@ -35,6 +40,6 @@ except Exception:
 
 with st.sidebar:
     st.caption('Label berasal dari rating 0–10, bukan anotasi sentimen manusia.')
-    st.caption('Versi 3 · Tiga model utama dan satu model gabungan')
+    st.caption(EXPERIMENTS[st.session_state['experiment']].role)
 
 pages.run()

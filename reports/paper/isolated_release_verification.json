@@ -1,0 +1,6 @@
+{
+  "without_git": true,
+  "verified_model_experiment_pairs": 13,
+  "successful": true,
+  "note": "Salinan lokal tanpa Git; bukan clone remote atau instalasi environment baru."
+}

@@ -1,0 +1,35 @@
+{
+  "notebooks": [
+    {
+      "notebook": "notebooks\\01_eda.ipynb",
+      "executed_code_cells": 4,
+      "status": "passed",
+      "classifier_training_performed": false
+    },
+    {
+      "notebook": "notebooks\\02_preprocessing.ipynb",
+      "executed_code_cells": 4,
+      "status": "passed",
+      "classifier_training_performed": false
+    },
+    {
+      "notebook": "notebooks\\03_feature_extraction.ipynb",
+      "executed_code_cells": 3,
+      "status": "passed",
+      "classifier_training_performed": false
+    },
+    {
+      "notebook": "notebooks\\04_model_training.ipynb",
+      "executed_code_cells": 4,
+      "status": "passed",
+      "classifier_training_performed": false
+    },
+    {
+      "notebook": "notebooks\\05_model_evaluation.ipynb",
+      "executed_code_cells": 5,
+      "status": "passed",
+      "classifier_training_performed": false
+    }
+  ],
+  "python_syntax": "passed"
+}

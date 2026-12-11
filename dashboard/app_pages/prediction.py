@@ -83,7 +83,7 @@ if prepared:
                    'perbandingan, istilah game, dan kalimat yang memuat pujian sekaligus kritik.')
         confirmed = True if direct else st.checkbox(
             'Saya sudah memeriksa bahwa teks Inggris sesuai maksud ulasan asli.', key='meaning_confirmed')
-        selected = st.segmented_control('Algoritma prediksi', list(MODEL_NAMES),
+        selected = st.segmented_control('Algoritma prediksi', list(bundle.models),
                                         format_func=MODEL_NAMES.__getitem__,
                                         default=bundle.evaluation['ranking_macro_f1'][0],
                                         required=True, key='prediction_model')
@@ -114,11 +114,14 @@ if prepared:
         with st.container(border=True):
             st.caption('HASIL PREDIKSI')
             st.subheader(prediction['label'])
-            st.caption(f"Skor model untuk kelas terpilih: {prediction['confidence']:.1%}")
+            probability = prediction['score_kind'] == 'probability'
+            st.caption(f"Skor model untuk kelas terpilih: {prediction['confidence']:.1%}" if probability else
+                       f"Margin keputusan kelas terpilih: {prediction['confidence']:.4f} (bukan probabilitas)")
             st.markdown(f'Model: **{MODEL_NAMES[prediction["model"]]}**')
             cols = st.columns(3)
             for col, cls in zip(cols, ['Negative', 'Neutral', 'Positive']):
-                col.metric(cls, f"{prediction['probabilities'].get(cls, 0.0):.1%}")
+                score = prediction['scores'][cls]
+                col.metric(cls, f'{score:.1%}' if probability else f'{score:.4f}')
             st.caption('Angka menunjukkan penilaian model untuk setiap kategori. '
                        'Nilai tinggi bukan jaminan jawaban benar. Model gabungan memakai '
                        'penilaian SVM dan Logistic Regression, lalu menyesuaikan perhatian pada Neutral.')

@@ -1,0 +1,16 @@
+{
+  "experiment": "v2_controlled",
+  "files": {
+    "reports/v2_controlled/evaluation.json": "23b3edc4a9494b79db68c0fef14452493cdb7476a684c3d0d0cc7169443ecee1",
+    "reports/v2_controlled/linear_svm_classification_report.json": "a5fa3d5ee73c921d849a838775835f689ba0cebd2357084789142a19ff90cbdc",
+    "reports/v2_controlled/linear_svm_confusion_matrix.csv": "a634fd7f4943d0075ffaec994c8674b8ff6e483b3d4cdd970df17a3077f0544a",
+    "reports/v2_controlled/logistic_regression_classification_report.json": "f35c66baa4c5a819aaad658073cd2a42f033dd2ba47cc532698c784285922d0d",
+    "reports/v2_controlled/logistic_regression_confusion_matrix.csv": "a40d05f0468707ef1b62acf132ca5897253a1a8ec2cf80715873711486f22856",
+    "reports/v2_controlled/metrics.csv": "d875d8628fda46f78adde4a8923a643c0d914379d2fec44e11ec5456f8c0fda7",
+    "reports/v2_controlled/model_plan.json": "16b0581c836ba8fb9fde82135a8e63ba6350bf38927c48c12797e562ee5a3699",
+    "reports/v2_controlled/naive_bayes_classification_report.json": "cb90a863e15f8ecd2da2d860ef0267804d220390f522059590746eabe5f3631d",
+    "reports/v2_controlled/naive_bayes_confusion_matrix.csv": "64900d3a44db6ad63dbf225734fc840bb8dbfbbbebb0c1ad7cb6a646c29f80ab",
+    "reports/v2_controlled/per_class_metrics.csv": "ae5e992c14bcae3c76bc10df2ee85321245b2e985df36cda7f7b4e0f68aafc98",
+    "reports/v2_controlled/predictions.csv": "098c2e7b55a99c70d3a7ca42b10e750577bc9961e22d6d7a7f3fdb8c352226e7"
+  }
+}

@@ -9,7 +9,7 @@ page_header('Rincian hasil model', 'Lihat kategori yang berhasil dan yang terlew
             'Confusion matrix dan classification report dihitung dari prediksi aktual. '
             'Semua ulasan test, termasuk vektor kosong, tetap masuk evaluasi.')
 result = get_bundle(signature()).evaluation
-name = st.segmented_control('Algoritma evaluasi', list(MODEL_NAMES),
+name = st.segmented_control('Algoritma evaluasi', list(result['models']),
                             format_func=MODEL_NAMES.__getitem__, default=result['ranking_macro_f1'][0],
                             required=True, key='evaluation_model')
 info = result['models'][name or result['ranking_macro_f1'][0]]

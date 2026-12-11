@@ -25,25 +25,38 @@ def environment():
     }
 
 
-def validate_artifacts(processed_path, processed_dir, models_dir):
+def json_safe_params(params):
+    """Representasi parameter estimator yang sama untuk penulisan dan validasi."""
+    return {key: value if isinstance(value, (str, int, float, bool, list, dict, type(None)))
+            else repr(value) for key, value in params.items()}
+
+
+def validate_artifacts(processed_path, processed_dir, models_dir, *, root=None, manifest_name='manifest.json'):
     """Verify saved row identity, labels, features, and training-only IDF; never fit."""
     processed_dir, models_dir = Path(processed_dir), Path(models_dir)
-    manifest = json.loads((processed_dir / "manifest.json").read_text(encoding="utf-8"))
+    manifest = json.loads((processed_dir / manifest_name).read_text(encoding="utf-8"))
+    root = Path(root).resolve() if root is not None else Path(__file__).resolve().parents[1]
     if sha256(processed_path) != manifest["dataset_sha256"]:
         raise ValueError("Dataset berubah sejak artifact dibuat")
     for path, expected in manifest["files"].items():
-        if sha256(path) != expected:
+        resolved = (root / path).resolve()
+        if not resolved.is_relative_to(root):
+            raise ValueError('Path artifact berada di luar proyek')
+        if sha256(resolved) != expected:
             raise ValueError(f"Checksum artifact tidak sesuai: {path}")
+
     df = pd.read_csv(processed_path)
     membership = pd.read_csv(processed_dir / "split_membership.csv")
     if len(membership) != len(df) or set(membership["row_index"]) != set(range(len(df))):
         raise ValueError("Split tidak mencakup setiap baris dataset tepat sekali")
     if membership["row_index"].duplicated().any() or set(membership["split"]) != {"train", "test"}:
         raise ValueError("Identitas baris/split tidak valid")
+
     vectorizer = joblib.load(models_dir / "tfidf_vectorizer.pkl")
     branches = vectorizer.transformer_list if isinstance(vectorizer, FeatureUnion) else [('word', vectorizer)]
     feature_count = sum(len(branch.vocabulary_) for _, branch in branches)
     result, texts = {}, {}
+
     for split in ["train", "test"]:
         members = membership[membership["split"] == split].sort_values("matrix_row")
         if not np.array_equal(members["matrix_row"], np.arange(len(members))):

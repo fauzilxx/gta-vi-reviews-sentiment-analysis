@@ -1,123 +1,81 @@
-# Analisis sentimen ulasan GTA VI
+# Klasifikasi sentimen ulasan GTA VI
 
-Aplikasi membaca ulasan lalu memperkirakan **Negative, Neutral, atau Positive**. Versi yang digunakan sekarang adalah **V3**.
+Implementasi pendamping laporan PDF: Multinomial Naive Bayes, Logistic Regression, dan Linear SVM dengan TF-IDF. V2 Controlled adalah perbandingan utama; V3 merupakan pengembangan eksploratif dan pilihan bawaan dashboard.
 
-## Mulai dari sini
+## Menjalankan
 
-- [Panduan instalasi dari awal](RUN_GUIDE.md).
-- [Laporan lengkap dengan bahasa sederhana](reports/LAPORAN_LENGKAP_PROYEK_GTA_VI.md).
-- [Perkembangan V1, V2, dan V3](reports/PROGRES_PERKEMBANGAN_VERSI.md).
-
-## Menjalankan aplikasi
-
-Dari folder proyek pada PowerShell:
+Gunakan Python 3.13.0 dan Git LFS. Dari root proyek:
 
 ```powershell
-.\.venv\Scripts\python.exe -m streamlit run dashboard\app.py
+git lfs install
+git lfs pull
+py -3.13 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe -B -m src.evaluate --experiment all
+.\.venv\Scripts\python.exe -m streamlit run dashboard/app.py
 ```
 
-Buka alamat yang ditampilkan, biasanya http://localhost:8501. Jika aplikasi sudah berjalan, cukup buka alamatnya.
+Pilih eksperimen pada sidebar. Perpindahan versi mengganti data, cleaning, model, dan metrik bersama. Dashboard tidak melakukan training. Matriks fitur ketiga populasi fitur disimpan melalui Git LFS; jika berkas masih berupa pointer teks, jalankan `git lfs pull`. Ketersediaan objek pada remote belum diuji ulang setelah perubahan lokal.
 
-Tersedia ringkasan, eksplorasi data, perbandingan, rincian evaluasi, dan prediksi ulasan baru. Model sudah disimpan, sehingga membuka aplikasi tidak melatihnya kembali.
+## Alur source code
 
-## Data dan hasil
+| Berkas | Fungsi |
+|---|---|
+| src/experiments.py | Registry empat eksperimen dan lokasi artefak |
+| src/preprocessing.py | Cleaning historis dan validasi rating |
+| src/reproduce.py | Dataset, split, TF-IDF, training dan pencocokan prediksi |
+| src/modeling.py | Konfigurasi classifier, ensemble, dan metrik |
+| src/artifacts.py | SHA-256, lingkungan, urutan matriks/label, validasi fitur |
+| src/predict.py | Pemuatan dan inferensi tanpa fit |
+| src/evaluate.py | Verifikasi hasil empat eksperimen dan tabel perbandingan |
+| src/audit.py | Inspeksi dataset dan overlap split |
+| src/label_alignment.py | Evaluasi anotasi tersimpan dengan asal belum terverifikasi |
+| src/translation.py | Persiapan terjemahan dan penanganan kuota/gagal |
+| src/review_prediction.py | Prediksi dan perbedaan keputusan model |
+| dashboard/ | Lima halaman Streamlit |
+| notebooks/ | Lima tahap eksperimen dan evaluasi |
+| scripts/verify_project.py | Pengujian serta pencatatan hasil aktual |
+| tests/ | Tes regresi data, model, inferensi dan dashboard |
 
-Data awal **51.385 ulasan**. Setelah pembersihan, versi terbaru memakai **50.589 ulasan**: 40.471 untuk belajar dan 10.118 untuk ujian.
+## Empat eksperimen laporan
 
-Kategori mengikuti rating: **0–4 Negative, 5–7 Neutral, 8–10 Positive**. Model hanya membaca teks, bukan rating. Kategori ini belum menggantikan penilaian manusia.
+V1 memakai 49.981 ulasan, cleaning legacy-v1, 20.000 fitur kata. Controlled mempertahankan populasi dan split V1, dengan unicode-v2 serta 55.000 fitur kata/karakter. V2 memperbaiki key menjadi platform+ID dan memakai 50.589 ulasan. V3 memakai populasi/fitur V2 dengan SVM terkalibrasi serta ensemble. Identitas lengkap ada pada registry dan manifest.
 
-| Pertanyaan | Jawaban |
-| --- | --- |
-| Terbaik dari tiga metode pada perbandingan yang disamakan? | Logistic Regression, Macro F1 70,36% |
-| Skor tertinggi pada V3? | Gabungan SVM dan Logistic Regression, Macro F1 71,08% |
-| Accuracy gabungan V3? | 85,05% |
-| Kategori paling sulit? | Neutral |
+| Eksperimen | Model | Data uji | accuracy | precision_macro | recall_macro | f1_macro | f1_weighted |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| v1 | Multinomial Naive Bayes | 9996 | 82.11% | 65.08% | 59.34% | 57.26% | 79.00% |
+| v1 | Logistic Regression | 9996 | 81.53% | 69.09% | 72.68% | 69.85% | 82.94% |
+| v1 | LinearSVC | 9996 | 83.81% | 68.50% | 67.82% | 68.12% | 83.52% |
+| v2_controlled | Logistic Regression | 9996 | 84.14% | 70.00% | 70.83% | 70.36% | 84.45% |
+| v2_controlled | LinearSVC | 9996 | 85.23% | 70.41% | 69.05% | 69.60% | 84.78% |
+| v2_controlled | Multinomial Naive Bayes | 9996 | 80.68% | 62.14% | 59.25% | 58.20% | 78.22% |
+| v2 | Logistic Regression | 10118 | 84.41% | 70.43% | 71.51% | 70.89% | 84.77% |
+| v2 | LinearSVC | 10118 | 85.73% | 71.44% | 70.78% | 71.08% | 85.51% |
+| v2 | Multinomial Naive Bayes | 10118 | 80.18% | 60.04% | 58.93% | 58.00% | 77.94% |
+| v3 | Multinomial Naive Bayes | 10118 | 80.18% | 60.04% | 58.93% | 58.00% | 77.94% |
+| v3 | Logistic Regression | 10118 | 84.41% | 70.43% | 71.51% | 70.89% | 84.77% |
+| v3 | LinearSVC | 10118 | 86.86% | 74.40% | 64.54% | 64.27% | 84.38% |
+| v3 | Soft-Voting Ensemble (SVM+LR) | 10118 | 85.05% | 70.96% | 71.20% | 71.08% | 85.12% |
 
-**Accuracy** adalah bagian jawaban benar. **Macro F1** membantu menilai keseimbangan tiga kategori, bukan persentase jawaban benar.
+Angka dibaca dari hasil tersimpan dan dicocokkan kembali dengan prediksi model. LR pada perbandingan utama mempunyai Macro F1 70,36%; ensemble V3 71,08% pada populasi berbeda. Selisih tersebut bukan peningkatan pada test yang sama.
 
-V1–V2 dibandingkan pada ujian sama. V3 memakai data dan pembagian berbeda serta masih memiliki masalah riwayat penggunaan data. Jadi, skor V3 belum membuktikan peningkatan yang pasti pada data baru. Penjelasan ada di laporan perkembangan.
-
-## Kode aktif
-
-| Berkas | Kegunaan |
-| --- | --- |
-| src/preprocessing.py | Aturan pembersihan bersama yang dipakai versi terbaru |
-| src/modeling.py | Model gabungan dan perhitungan hasil |
-| src/predict.py | Memuat model dan memprediksi ulasan |
-| src/evaluate.py | Memeriksa hasil V3 yang tersimpan |
-| src/artifacts.py | Memeriksa kesesuaian berkas |
-| src/translation.py | Menyiapkan terjemahan Inggris dan memeriksa format masukan |
-| src/review_prediction.py | Menganalisis teks Inggris dan menampilkan perbedaan model |
-| src/pipeline_v3.py | Proses eksperimen versi terbaru |
-| dashboard/ | Aplikasi lima halaman |
-| notebooks/ | Penjelasan pengerjaan dari hasil V3 |
-
-Skrip eksperimen lama dihapus. Data dan pengubah teks dalam folder v2 masih dipakai V3, sehingga dipertahankan. Hasil lama disimpan sebagai bukti perkembangan.
-
-## Pemeriksaan
+## Reproduksi dan pengujian
 
 ```powershell
-# Memeriksa hasil tanpa melatih ulang
-.\.venv\Scripts\python.exe -B -m src.evaluate
-
-# Memeriksa aplikasi
-.\.venv\Scripts\python.exe -B -m unittest discover -s tests -v
-
-# Memperbarui notebook dari hasil tersimpan
-.\.venv\Scripts\python.exe -B scripts/refresh_notebooks.py
+.\.venv\Scripts\python.exe -B -m src.reproduce run --experiment all --output-root output/reproduksi_baru
+.\.venv\Scripts\python.exe -B scripts/verify_project.py
+.\.venv\Scripts\python.exe -B -m src.audit
+.\.venv\Scripts\python.exe -B -m src.label_alignment
 ```
 
-Bukti setelah pembersihan: [log tes](reports/v3/cleanup_test_log.txt), [hasil model](reports/v3/cleanup_evaluation.json), dan [pemeriksaan server](reports/v3/cleanup_live_checks.json).
+Reproduksi penuh hanya menulis folder baru dan menolak penimpaan. Raw beku `data/raw/paper_snapshot.csv` menghasilkan dataset, membership, fitur, dan seluruh prediksi yang cocok dengan referensi empat skenario. Raw workspace pengguna tetap disimpan untuk pemeriksaan perbedaan sumber. Model dan hasil penelitian tidak diganti dengan hasil training baru. Waktu baru bukan pengganti waktu historis PDF. Pencarian bobot V3 tidak diulang; konfigurasi terpilih dibekukan sesuai laporan.
 
-Jangan menjalankan pelatihan hanya untuk membuka dashboard. Proses V3 menolak menimpa hasil yang sudah ada.
+Hasil tes aktual, log, pencocokan 13 kombinasi model/eksperimen, ringkasan reproduksi, serta pemeriksaan notebook tersedia di `reports/paper/`. Data anotasi tersimpan ada di `data/annotations/`. Metadata `.release.json` V1 mencatat pemisahan path dataset dari metadata historis; byte dataset dan matriks cocok SHA asli.
 
-## Lingkungan Python
+## Prediksi dan keterbatasan
 
-Model dibuat memakai Python 3.13.0. Gunakan paket pada requirements.txt agar sesuai. Pada komputer baru, buat lingkungan terpisah; jangan mengganti lingkungan yang sedang digunakan dashboard. Instalasi baru lintas sistem belum diuji.
+Rating 0-4/5-7/8-10 menjadi Negative/Neutral/Positive; rating tidak menjadi fitur. Label adalah proksi rating. Identitas/protokol anotator dan autentisitas seluruh review belum terverifikasi. Perbandingan controlled retrospektif; test pengembangan berkaitan dengan riwayat pemilihan konfigurasi. TF-IDF dan kalibrasi internal historis belum sepenuhnya terisolasi per fold; profil dapat melintasi train/test. Reproduksi ini tidak menjadi eksperimen baru bebas leakage. Evaluasi generalisasi membutuhkan test independen dan protokol baru.
 
-Sumber yang dicatat pemilik adalah dataset Kaggle ektarr/gta-vi-user-reviews. Versi unduhan, lisensi, dan asal lengkap belum diverifikasi independen dalam pekerjaan ini.
+Untuk prediksi, pilih Inggris agar tidak memakai layanan online. Bahasa lain dapat disiapkan melalui MyMemory; koreksi dan konfirmasi makna sebelum analisis. Kuota habis memakai teks asli dengan penanda khusus. Google Cloud bersifat opsional melalui variabel lingkungan `GTA_TRANSLATION_GOOGLE_API_KEY`. Jangan simpan kunci dalam source. Metrik klasifikasi lama tidak mengukur kualitas seluruh alur terjemahan.
 
-
-## Hasil pemeriksaan setelah pembersihan
-
-**16 tes lulus tanpa kegagalan**, dalam **45,375 detik**. Kelima halaman dan interaksi model juga berhasil diperiksa pada server nyata. Hasil model tetap sama dan tidak dilakukan pelatihan ulang.
-
-
-## Pembaruan: menerima ulasan berbagai bahasa tanpa training ulang
-
-Halaman Coba Prediksi sekarang menggunakan dua langkah:
-
-1. Masukkan ulasan asli dan pilih bahasa atau deteksi otomatis. Program menyiapkan teks Inggris.
-2. Baca dan, bila perlu, perbaiki teks Inggris. Centang bahwa maknanya sesuai, kemudian jalankan analisis.
-
-Bahasa tersedia mengikuti daftar layanan penerjemah; bukan jaminan seluruh bahasa di dunia atau seluruh variasi slang. Teks asli tidak dibersihkan sebelum dikirim agar tanda baca dan penyangkalan tidak hilang. Pembersihan model dilakukan sesudah teks Inggris diperiksa.
-
-Periksa terutama kata tidak/bukan/belum, perbandingan seperti tidak sebagus harapan, dan kalimat bagus tetapi sering macet. Aplikasi memberi petunjuk untuk beberapa pola tersebut. Petunjuk otomatis belum membuktikan terjemahan mempunyai makna persis sama.
-
-Jika **kuota penerjemah habis**, aplikasi otomatis meneruskan teks asli ke **model langsung tanpa terjemahan**, sesuai pilihan pengguna. Tidak diperlukan konfirmasi terjemahan pada jalur ini. Layar menandai bahwa ketepatan untuk bahasa yang kurang dikenal model bisa lebih rendah. Teks asli tidak disebut sebagai teks Inggris. Jika model sama sekali tidak mengenali pola teksnya, aplikasi tetap memberi peringatan dan tidak membuat jawaban sembarang.
-
-Untuk kesalahan lain, seperti bahasa ambigu, input tidak valid, atau koneksi gagal, pengguna diminta memperbaiki input atau mencoba lagi. Hasil lama dibersihkan ketika ulasan baru disiapkan. Jika model berbeda pendapat, aplikasi menampilkan perbedaannya. Skor tinggi bukan jaminan benar. Sarkasme bukan target utama penanganan ini.
-
-Pilih Inggris jika ulasan sudah berbahasa Inggris; teks tidak dikirim ke penerjemah. Bahasa lain dan deteksi otomatis memerlukan internet, dan teks dikirim ke layanan yang tercantum pada halaman.
-
-Pilihan gratis sekarang memakai **MyMemory**, menggantikan jalur Google gratis yang menolak permintaan 429/403. Deteksi bahasa awal dilakukan secara lokal. Jika bahasa ambigu, pengguna diminta memilih bahasa asal. Teks asli dikirim ke MyMemory hanya ketika menyiapkan terjemahan.
-
-Layanan gratis memiliki kuota sekitar 5.000 karakter per hari dan batas 500 byte per permintaan. Program membagi teks berdasarkan kalimat utuh; kalimat terlalu panjang ditolak dengan petunjuk yang jelas, bukan dipotong diam-diam. Kuota dan batas ini mengikuti [ketentuan MyMemory](https://mymemory.translated.net/doc/usagelimits.php) serta [spesifikasi API](https://mymemory.translated.net/doc/spec.php). Layanan gratis tetap dapat mengalami gangguan atau kehabisan kuota.
-
-Untuk memakai API resmi, aktifkan Google Cloud Translation Basic pada akun Anda, lalu atur kunci secara lokal sebelum menjalankan dashboard:
-
-```powershell
-$env:GTA_TRANSLATION_GOOGLE_API_KEY = 'ISI_API_KEY_ANDA_DI_KOMPUTER_SENDIRI'
-.\.venv\Scripts\python.exe -m streamlit run dashboard\app.py
-```
-
-Jangan masukkan kunci ke kode, laporan, atau chat. Penggunaan API mengikuti kuota dan tarif akun layanan. Jika dashboard sudah berjalan, hentikan instance tersebut lalu jalankan lagi dari terminal yang memuat pengaturan ini. [Dokumentasi Google Cloud Translation](https://docs.cloud.google.com/translate/docs/reference/rest/v2/translate) menjelaskan deteksi bahasa dan penerjemahan ke bahasa tujuan.
-
-**Tidak ada training ulang.** Dataset, pembagian data, model, dan angka eksperimen V3 tidak diubah. Nilai Macro F1 lama belum mengukur ketepatan terjemahan maupun ketepatan alur baru ini. Model bisa tetap salah walaupun terjemahan benar.
-
-Tes fungsi menggunakan respons penerjemah terkontrol agar dapat memeriksa penanganan gagal, penyangkalan, konfirmasi, koreksi teks, dan perbedaan model. Hasilnya tersedia di `reports/v3/translation_test_log.txt`. Percobaan layanan sungguhan dicatat terpisah di `reports/v3/translation_live_examples.json`; contoh buatan tersebut bukan pengukuran akurasi semua bahasa.
-
-
-### Status pemeriksaan fitur bahasa
-
-**35 tes otomatis lulus**. Alur dua tahap lulus pada server nyata, termasuk satu contoh terjemahan Indonesia sampai prediksi. Terjemahan online telah berhasil diuji pada contoh nyata beberapa bahasa. API resmi belum diuji dengan kunci nyata. Kelulusan tes fungsi tidak disamakan dengan jaminan kesetaraan makna.
+SVM tanpa kalibrasi menampilkan margin keputusan, bukan probabilitas. Skor ensemble setelah pengali Neutral belum dijamin terkalibrasi. Kelulusan tes fungsi tidak membuktikan ketepatan semua bahasa atau generalisasi eksternal. Lihat `reports/paper/validation.json`.
