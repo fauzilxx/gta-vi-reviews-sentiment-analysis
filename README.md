@@ -136,8 +136,8 @@ Jika repository sudah tersedia, lewati langkah clone dan jalankan `git lfs pull`
 
 ```powershell
 py -3.13 -m venv .venv
-..venvScriptspython.exe --version
-..venvScriptspython.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe --version
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
 ```
 
 Pastikan interpreter yang dipilih adalah Python 3.13.0. Paket utama meliputi Pandas, NumPy, SciPy, scikit-learn, Joblib, Streamlit, Altair, dan Matplotlib. Versi paket serta dependensi bahasa tersedia di [requirements.txt](requirements.txt).
@@ -145,7 +145,7 @@ Pastikan interpreter yang dipilih adalah Python 3.13.0. Paket utama meliputi Pan
 ### 3. Verifikasi artefak
 
 ```powershell
-..venvScriptspython.exe -B -m src.evaluate --experiment all
+.\.venv\Scripts\python.exe -B -m src.evaluate --experiment all
 ```
 
 Perintah ini memuat model dan mencocokkan seluruh prediksi, metrik, urutan data, serta fitur tersimpan tanpa training ulang.
@@ -153,13 +153,13 @@ Perintah ini memuat model dan mencocokkan seluruh prediksi, metrik, urutan data,
 ### 4. Jalankan dashboard
 
 ```powershell
-..venvScriptspython.exe -m streamlit run dashboard/app.py
+.\.venv\Scripts\python.exe -m streamlit run dashboard/app.py
 ```
 
 Buka alamat yang ditampilkan terminal, biasanya `http://localhost:8501`. Untuk port lain:
 
 ```powershell
-..venvScriptspython.exe -m streamlit run dashboard/app.py --server.port 8502
+.\.venv\Scripts\python.exe -m streamlit run dashboard/app.py --server.port 8502
 ```
 
 Pilih bahasa Inggris untuk mencoba prediksi tanpa layanan penerjemah online. Google Cloud Translation tersedia sebagai alternatif opsional melalui variabel lingkungan `GTA_TRANSLATION_GOOGLE_API_KEY`; kunci tidak disimpan dalam source.
@@ -169,7 +169,7 @@ Pilih bahasa Inggris untuk mencoba prediksi tanpa layanan penerjemah online. Goo
 Reproduksi penuh dari raw sampai model dilakukan ke **folder baru**:
 
 ```powershell
-..venvScriptspython.exe -B -m src.reproduce run --experiment all --output-root output/reproduksi_baru
+.\.venv\Scripts\python.exe -B -m src.reproduce run --experiment all --output-root output/reproduksi_baru
 ```
 
 Untuk satu skenario, ganti `all` dengan `v1`, `v2_controlled`, `v2`, atau `v3`. Proses membandingkan nilai dataset, membership, fitur, dan seluruh prediksi dengan referensi. Folder yang sudah ada ditolak agar hasil tidak tertimpa. Waktu training baru tidak menggantikan catatan historis laporan. Reproduksi V3 memakai konfigurasi terpilih yang dibekukan, tanpa mengulang pencarian bobot dan threshold.
@@ -177,14 +177,14 @@ Untuk satu skenario, ganti `all` dengan `v1`, `v2_controlled`, `v2`, atau `v3`. 
 Jalankan suite pengujian:
 
 ```powershell
-..venvScriptspython.exe -B scripts/verify_project.py
+.\.venv\Scripts\python.exe -B scripts/verify_project.py
 ```
 
 Pemeriksaan tambahan:
 
 ```powershell
-..venvScriptspython.exe -B -m src.audit
-..venvScriptspython.exe -B -m src.label_alignment
+.\.venv\Scripts\python.exe -B -m src.audit
+.\.venv\Scripts\python.exe -B -m src.label_alignment
 ```
 
 Catatan verifikasi pada 11 Desember 2026: **40 tes lulus**, seluruh **13 kombinasi model/eksperimen** cocok dengan referensi, dan kelima notebook berhasil dijalankan. Pengujian server nyata juga memeriksa lima halaman pada empat pilihan eksperimen. Rincian tersedia pada [hasil tes](reports/paper/validation.json), [verifikasi evaluasi](reports/paper/evaluation_verification.json), dan [ringkasan reproduksi](reports/paper/reproduction_summary.json).
